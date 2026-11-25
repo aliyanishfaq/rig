@@ -10,9 +10,56 @@ from calibration_epipolar import epipolar_errors, summary
 from calibration_scale import estimate
 
 
+def front_odometry_settings(names):
+    settings = pycolmap.IncrementalPipelineOptions()
+    settings.image_names = names
+    settings.num_threads = 4
+    settings.min_model_size = 4
+    settings.ba_refine_focal_length = False
+    settings.ba_refine_extra_params = False
+    settings.ba_refine_principal_point = False
+    settings.mapper.init_min_num_inliers = 40
+    settings.mapper.init_min_tri_angle = 4
+    return settings
+
+
 def fit_front_only(sequence, output, base):
     copied = output / "database.db"
-    shutil.copy2(sequence / "geometry-probe" / "database.db", copied)
+    existing = sequence / "geometry-probe" / "database.db"
+    if existing.is_file():
+        shutil.copy2(existing, copied)
+    else:
+        camera = base["front"].camera
+        clips = json.loads((sequence / "sequence.json").read_text())["cameras"]["front"]
+        names = [
+            str(Path(sample["image"]).relative_to("images"))
+            for sample in clips["samples"]
+        ]
+        if any(not (sequence / "masks" / (name + ".png")).is_file() for name in names):
+            raise ValueError("Missing front static feature mask")
+        pycolmap.extract_features(
+            str(copied),
+            str(sequence / "images"),
+            image_names=names,
+            camera_mode=pycolmap.CameraMode.SINGLE,
+            camera_model="OPENCV",
+            reader_options={
+                "mask_path": str(sequence / "masks"),
+                "camera_params": ",".join(str(x) for x in camera.params),
+            },
+            sift_options={
+                "max_num_features": 8192,
+                "max_image_size": 1448,
+                "num_threads": 4,
+                "use_gpu": False,
+            },
+            device=pycolmap.Device.cpu,
+        )
+        pycolmap.match_exhaustive(
+            str(copied),
+            sift_options={"num_threads": 4, "use_gpu": False},
+            device=pycolmap.Device.cpu,
+        )
     db = pycolmap.Database(str(copied))
     images = db.read_all_images()
     front = [i for i in images if i.name.startswith("front/")]
@@ -27,15 +74,7 @@ def fit_front_only(sequence, output, base):
         )
     )
     db.close()
-    settings = pycolmap.IncrementalPipelineOptions()
-    settings.image_names = [im.name for im in front]
-    settings.num_threads = 4
-    settings.min_model_size = 4
-    settings.ba_refine_focal_length = False
-    settings.ba_refine_extra_params = False
-    settings.ba_refine_principal_point = False
-    settings.mapper.init_min_num_inliers = 40
-    settings.mapper.init_min_tri_angle = 4
+    settings = front_odometry_settings([im.name for im in front])
     (output / "front-odometry").mkdir()
     return pycolmap.incremental_mapping(
         str(copied),
@@ -53,7 +92,13 @@ def test_transfer(sequence, output, frozen_rig, models, model_scale):
     for component, model in models.items():
         images = {Path(im.name).stem: im for im in model.images.values()}
         if len(images) < 5:
-            report.append({"component":component,"front_poses":len(images),"status":"insufficient_intervals_for_scale"})
+            report.append(
+                {
+                    "component": component,
+                    "front_poses": len(images),
+                    "status": "insufficient_intervals_for_scale",
+                }
+            )
             continue
         scale = estimate(metadata, model)
         groups = {}

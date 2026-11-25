@@ -5,6 +5,36 @@ The November 23 pilot at `/world` plays a textured street with vehicle tracks th
 The right-hand panel shows the same 8 Hz images used for detection. Earlier prototypes
 are available at `/world/points` and `/depth`.
 
+## Cross-event initialization benchmark
+
+The first two controls use complete six-camera clips from recording sessions 005 and 010.
+We excluded the sessions used by earlier pilots. From the remaining continuous sessions
+with at least 20 indexed segments, we chose the earliest and latest and took the middle
+segment of each before inspecting its frames. Both clips are from the same physical car.
+Route independence is unknown.
+
+The unchanged SegFormer, SuperPoint and LightGlue pipeline sampled the first eight
+common seconds of each clip at one instant per second (48 images per event). Measurements
+below count registered images in the largest connected sparse map. Cameras registered
+in separate maps cannot contribute to one replay.
+
+| Clip | Motion from vehicle telemetry | Registered images | Cameras present | Instants with all six |
+| --- | --- | ---: | ---: | ---: |
+| 0046 | 66.6 m of travel, 58° turn | 22/48 | 5/6 | 0/8 |
+| 0170 | Stopped | 16/48 | 2/6 | 0/8 |
+
+Both events failed to initialize a complete six-camera map. These counts describe
+initial pose coverage. They provide no measurement of novel-view quality or metric
+accuracy. Keep these as development regression cases and reserve additional whole drives
+for evaluating later changes.
+
+Run the same coverage calculation on any completed learned-matching and mapping runs:
+
+```sh
+data/tools/reconstruction-venv/bin/python reconstruction/evaluate_initialization.py \
+  data/reconstruction/transfer-baseline-0046 data/reconstruction/transfer-baseline-0170
+```
+
 ## Reproduce locally
 
 All generated footage, model weights, environments, and reports stay under ignored
@@ -191,11 +221,18 @@ vehicle silhouettes and distant facades remain approximate.
 The 3D export contains 43 track fragments and 688 estimated poses. Of these tracks, 20
 use a cutout, 20 have depth on the observed side, and three have a volume estimated
 from silhouettes seen at different angles. Vehicle 027 appears in the right pillar and
-right repeater feeds. Its estimated heading turns about 56 degrees. The viewer interpolates
+right repeater feeds. Its estimated heading spans about 56 degrees. Its 3D silhouette
+had 0.826 median intersection over union on six withheld masks. Two camera photographs
+texture 21.5% of its estimated surface. Unobserved faces are grey. The viewer interpolates
 position and supported yaw between observations, with a maximum gap set by the exporter.
 
 The displayed geometry uses the original rigid fit (70.9% within 3 pixels on the
-reserved set). The reserved landmarks participated in the initial sparse solve. Scale
+reserved set). Correcting exposure timing and rolling shutter raised this to 71.6%,
+below the 80% gate. In a separate turning sequence, the frozen rig predicted 24 of
+124 later right-pillar corner locations within 3 pixels (median 6.80 pixels).
+Two additional complete turns supplied 651 right-pillar and 388 left-pillar checks.
+Refitting the right sensor on the 651 observations improved the independent turn to
+30/124 but reduced the original rig score to 61.3%, so the published rig stays fixed. The reserved landmarks participated in the initial sparse solve. Scale
 comes from wheel-speed integration and estimated camera travel. Six held-out one-second
 intervals had mean absolute travel-distance error of 0.04 m. Withholding 130 inferred
 vehicle ground contacts gave median disagreement of 0.52 m and a 90th percentile of
@@ -218,3 +255,18 @@ python reconstruction/export_traffic.py "$scene_dir" "$traffic_dir/tracks.json" 
 python reconstruction/static_surfaces.py "$scene_dir" --output "$scene_dir/rebuild/surfaces"
 python reconstruction/publish_replay.py "$scene_dir" --surfaces "$scene_dir/rebuild/surfaces" --tracks "$scene_dir/rebuild/tracks" --observations "$traffic_dir/tracks.json" --name rebuilt
 ```
+
+## Higher-resolution cloud comparison
+
+A Lambda A100 ran DA3-Large-1.1 inference on 18 extracted JPEGs at 504-pixel
+processing resolution. The local 336-pixel baseline and the cloud run used the
+same checkpoint revision and frame hashes. On 144 static cross-camera matches
+with positive depth in all compared models, median error at source resolution
+fell from 117.2 to 37.5 pixels. Across 78 same-camera matches at different times,
+median error increased from 287.3 to 847.9 pixels. None of the 161 attempted
+cross-camera matches landed within three source pixels on the 504 run. These
+correspondence sets differ from the 4,862 observations in the rigid calibration check.
+
+Inference and export took 2.94 seconds; PyTorch reported 4.65 GiB peak GPU allocation.
+The cloud prediction is saved separately from the published replay. The source-frame
+comparison is in `data/reconstruction/alignment-002/lambda-control/comparison.json`.

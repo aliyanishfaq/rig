@@ -4,6 +4,7 @@ import unittest
 import numpy as np
 import pycolmap
 from calibration_epipolar import epipolar_errors
+from calibration_survey import rank
 from calibration_scale import distance_from_speed, fit_scale
 from telemetry_timing import MARKER, parse_metadata, solve_offset
 from timed_projection import distort, image_velocity, project
@@ -64,6 +65,14 @@ class CameraCalibrationTests(unittest.TestCase):
         np.testing.assert_allclose(
             epipolar_errors(camera, camera, pose, left, right), 2.0
         )
+
+    def test_turn_selection_unwraps_heading_and_requires_motion(self):
+        headings = [170, 175, 179, -176, -165]
+        observations = [(2 * i, {4: 4.0, 13: h}) for i, h in enumerate(headings)]
+        result = rank(observations)
+        self.assertAlmostEqual(result["heading_change_deg"], 25.0)
+        self.assertAlmostEqual(result["distance_meters"], 32.0)
+        self.assertIsNone(rank([(t, {4: 0.0, 13: f[13]}) for t, f in observations]))
 
     def test_scale_uses_partial_intervals(self):
         self.assertAlmostEqual(

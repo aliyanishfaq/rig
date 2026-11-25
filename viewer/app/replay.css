@@ -84,3 +84,12 @@ select:disabled {
 #shape:empty {
   display: none;
 }
+@media (min-width: 851px) {
+  aside {
+    max-height: max(445px, calc(100vh - 205px));
+    overflow-y: auto;
+  }
+  .panel-section {
+    margin-top: 14px;
+  }
+}

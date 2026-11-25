@@ -6,7 +6,21 @@ from pathlib import Path
 import shutil
 import numpy as np
 import pycolmap
-from geometry_metrics import match_connectivity, rig_consistency
+from geometry_metrics import match_connectivity, rig_consistency, saved_sparse_components
+
+
+def export_sparse_models(output):
+    """Emit point clouds and metrics keyed by the same IDs as the saved models."""
+    summaries = []
+    for component_id, model in saved_sparse_components(output / 'sparse'):
+        cameras = Counter(model.images[i].name.split('/')[0] for i in model.reg_image_ids())
+        summaries.append({
+            'id': component_id, 'images': model.num_reg_images(), 'points': model.num_points3D(),
+            'cameras': dict(cameras), 'error': model.compute_mean_reprojection_error(),
+            'rig_consistency': rig_consistency(model),
+        })
+        model.export_PLY(str(output / f'model-{component_id}.ply'))
+    return summaries
 
 
 def main():
@@ -44,13 +58,11 @@ def main():
     options = pycolmap.IncrementalPipelineOptions()
     options.num_threads = 8
     options.max_num_models = 8
-    models = pycolmap.incremental_mapping(str(database_path), str(args.sequence/'images'), str(output/'sparse'), options=options)
-    report = {'status':'diagnostic_not_calibration', 'cross_camera_matches':match_connectivity(database_path), 'models':[]}
-    for key, model in models.items():
-        report['models'].append({'id':key, 'images':model.num_reg_images(), 'points':model.num_points3D(),
-            'cameras':dict(Counter(image.name.split('/')[0] for image in model.images.values())),
-            'error':model.compute_mean_reprojection_error(), 'rig_consistency':rig_consistency(model)})
-        model.export_PLY(str(output/f'model-{key}.ply'))
+    sparse_dir = output/'sparse'
+    model_count = len(pycolmap.incremental_mapping(str(database_path), str(args.sequence/'images'), str(sparse_dir), options=options))
+    report = {'status':'diagnostic_not_calibration', 'cross_camera_matches':match_connectivity(database_path), 'models':export_sparse_models(output)}
+    if len(report['models']) != model_count:
+        raise ValueError('Persisted sparse component count disagrees with the mapping result')
     (output/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report,indent=2))
 

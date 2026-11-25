@@ -105,16 +105,26 @@ def main():
         action="store_true",
         help="Use the disjoint turn odometry schedule",
     )
-    parser.add_argument("--turn-odometry",action="store_true",help="Collect front and later pillar matches before fitting independent front odometry")
+    parser.add_argument(
+        "--turn-odometry",
+        action="store_true",
+        help="Collect front and later pillar matches before fitting independent front odometry",
+    )
     args = parser.parse_args()
     if args.turn_odometry:
-        sequence=json.loads((args.sequence/"sequence.json").read_text())
-        available=set(sequence["cameras"])
-        stems=[int(Path(s["image"]).stem) for s in sequence["cameras"]["front"]["samples"]]
-        schedule=[(f"{a:06d}-{camera}-{b:06d}",f"front/{a:06d}.jpg",f"{camera}/{b:06d}.jpg")
-                  for a in stems for b in stems if 0<(b-a)/sequence["sample_rate"]<=4
-                  for camera in sorted(available & {"front","left_pillar","right_pillar"})]
-        output=args.sequence/"front-turn-learned"/"learned-pairs"
+        sequence = json.loads((args.sequence / "sequence.json").read_text())
+        available = set(sequence["cameras"])
+        stems = [
+            int(Path(s["image"]).stem) for s in sequence["cameras"]["front"]["samples"]
+        ]
+        schedule = [
+            (f"{a:06d}-{camera}-{b:06d}", f"front/{a:06d}.jpg", f"{camera}/{b:06d}.jpg")
+            for a in stems
+            for b in stems
+            if 0 < (b - a) / sequence["sample_rate"] <= 4
+            for camera in sorted(available & {"front", "left_pillar", "right_pillar"})
+        ]
+        output = args.sequence / "front-turn-learned" / "learned-pairs"
         output.parent.mkdir(exist_ok=True)
     elif args.cross_time:
         base = args.sequence / "front-turn-transfer"

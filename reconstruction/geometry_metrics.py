@@ -1,8 +1,16 @@
 """Report camera connectivity and rigid-rig consistency without assuming calibration."""
 from collections import defaultdict
-from pathlib import Path
 import sqlite3
 import numpy as np
+
+
+def saved_sparse_components(sparse_dir):
+    """Use COLMAP's persisted IDs, which may differ from the incremental mapper's keys."""
+    import pycolmap
+
+    for path in sorted(sparse_dir.glob('*')):
+        if path.is_dir():
+            yield int(path.name), pycolmap.Reconstruction(path)
 
 
 def match_connectivity(database):

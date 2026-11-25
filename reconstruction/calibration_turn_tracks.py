@@ -36,11 +36,15 @@ def triangulate(first, second):
     return (angle, xyz) if angle >= 1 else None
 
 
-def evaluate_component(model, metadata, base, rig_scale, directory):
+def evaluate_component(model, metadata, base, rig_scale, directory, corners=None):
     images = {int(Path(im.name).stem): im for im in model.images.values()}
     if len(images) < 5:
-        return {"status":"insufficient_intervals_for_scale","front_poses":len(images)}
-    scale = estimate(metadata, model)["meters_per_model_unit"]
+        return {
+            "status": "insufficient_intervals_for_scale",
+            "front_poses": len(images),
+        }
+    scale_result = estimate(metadata, model)
+    scale = scale_result["meters_per_model_unit"]
     all_results = {}
     for name in set(metadata["cameras"]) & {"left_pillar", "right_pillar"}:
         frozen = base[name].cam_from_world() * base["front"].cam_from_world().inverse()
@@ -94,6 +98,9 @@ def evaluate_component(model, metadata, base, rig_scale, directory):
                 cycle_count += int(cycle)
                 if projected:
                     _, xyz, xy = max(projected, key=lambda item: item[0])
+                    if corners is not None:
+                        front_meters = (ego.cam_from_world() * xyz) * scale
+                        corners[name].append(np.r_[front_meters, xy, right])
                     camera_point = pose * xyz
                     pixel = base[name].camera.img_from_cam(camera_point)
                     checks.append(
@@ -106,6 +113,7 @@ def evaluate_component(model, metadata, base, rig_scale, directory):
                 target_frames += 1
         all_results[name] = {
             "front_poses": len(images),
+            "front_scale_check": scale_result["alternating_interval_check"],
             "matches": summary(raw_errors) if raw_errors else None,
             "closed_appearance_triangles": cycle_count,
             "independently_triangulated": summary(tested) if tested else None,
@@ -120,7 +128,9 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("--learned-odometry", action="store_true")
     args = parser.parse_args()
-    directory = args.sequence / ("front-turn-learned" if args.learned_odometry else "front-turn-transfer")
+    directory = args.sequence / (
+        "front-turn-learned" if args.learned_odometry else "front-turn-transfer"
+    )
     if (
         json.loads((directory / "learned-pairs/report.json").read_text())["status"]
         != "ready"
