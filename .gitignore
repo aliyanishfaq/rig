@@ -1,0 +1,18 @@
+# Private recordings, disk images, metadata, and recovery artifacts
+/data/
+# Defense in depth for media accidentally placed outside data
+*.mp4
+*.mov
+*.raw
+*.img
+*.bin
+*.log
+viewer-preview.jpg
+.env
+.env.*
+.DS_Store
+__pycache__/
+*.py[cod]
+node_modules/
+
+.venv/

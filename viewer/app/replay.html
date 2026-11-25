@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Rig · Street replay</title>
+    <link rel="stylesheet" href="/depth.css" />
+    <link rel="stylesheet" href="/replay.css" />
+    <script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/addons/"}}</script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <nav><a href="/">← Events</a><a href="/world/points">Point cloud</a></nav>
+        <h1>Street replay</h1>
+        <p>Model 3 · November 23 · 12 seconds</p>
+      </div>
+    </header>
+    <main>
+      <section class="scene">
+        <div id="viewport" aria-label="Orbitable street reconstruction"></div>
+        <div class="instructions">Drag to orbit · Right-drag to pan · Scroll to zoom</div>
+        <div id="loading" role="status">Loading the local scene…</div>
+      </section>
+      <aside>
+        <h2>Camera footage</h2>
+        <label for="camera">Compare with</label
+        ><select id="camera" disabled></select>
+        <div class="reference">
+          <img id="reference" alt="Original camera frame at the selected time" /><canvas
+            id="detections"
+            aria-hidden="true"
+          ></canvas>
+        </div>
+        <button id="camera-view" disabled>Follow this camera</button
+        ><button id="overview" disabled>Street overview</button>
+        <div class="panel-section">
+          <label for="vehicle">Orbit a tracked vehicle</label
+          ><select id="vehicle" disabled>
+            <option value="">Choose a vehicle</option>
+          </select>
+          <p id="shape"></p>
+        </div>
+        <div class="panel-section">
+          <h2>Reconstruction</h2>
+          <p id="coverage"></p>
+          <p id="calibration"></p>
+          <p>
+            Road and building textures come from the footage. Gaps show missing coverage. Vehicle shapes are
+            approximate.
+          </p>
+        </div>
+      </aside>
+    </main>
+    <section class="controls" aria-label="Replay controls">
+      <button id="play" disabled>Play</button
+      ><button id="previous" aria-label="Previous tracking sample" disabled>‹</button
+      ><input
+        id="timeline"
+        aria-label="Scene time"
+        type="range"
+        min="0"
+        max="12"
+        step="0.001"
+        value="0"
+        disabled
+      /><button id="next" aria-label="Next tracking sample" disabled>›</button
+      ><output id="time">0.00 / 12 s</output><label for="speed">Speed</label
+      ><select id="speed" disabled>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+      </select>
+    </section>
+    <script type="module" src="/replay-app.js"></script>
+  </body>
+</html>

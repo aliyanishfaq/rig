@@ -1,0 +1,43 @@
+TESLA LOCAL EVENT VIEWER
+
+Open while the server is running:
+http://127.0.0.1:8765
+
+To start later, double-click Launch Tesla Viewer.command in this folder.
+Keep the Terminal window open while viewing. Press Control+C in that window to stop.
+If the viewer is already running, the launcher opens it without starting a second server.
+
+Browse events using date, event type, or search. Select an event, then press Play.
+All available camera views share play/pause, seeking, and speed controls.
+Click a recording-segment button to jump to it; clip transitions happen automatically.
+Double-click a camera view for fullscreen; Escape exits fullscreen.
+Space toggles playback and left/right arrows seek 10 seconds when a control is not focused.
+Playback pauses when the browser tab is hidden.
+
+The shared clock uses each clip's embedded recording timestamp, including differences
+between camera start times. Playback freezes together when a view needs to buffer.
+Missing footage stays blank during its actual gap. The camera layout adapts to window size.
+
+Recovered angles are visually inferred. Timestamp precision does not establish
+frame-perfect original capture synchronization. Sampled decoding does not guarantee
+that every frame is intact. Corrupt or unreadable media may not play.
+One indexed original clip contains only a single frame with no duration; it has no
+playable interval. Undecrypted event-summary files and damaged recovery candidates
+are excluded from playback. The index retains their records.
+
+The app uses the existing event index and decrypted videos in the repository’s ignored data folder. It reads
+those files without moving, editing, copying, or uploading them. Keep their folders
+in place. Only the local machine can connect to the loopback server.
+No account or cloud service is required. The depth lab uses a locally installed Three.js package.
+A fresh clone needs npm ci in viewer/; the current installation runs offline.
+
+Files:
+server.py / catalog.py: read-only local server and archive projection.
+app/: browser viewer and shared playback controller.
+tests/: timeline and HTTP-range regression checks.
+../data/viewer-preview.jpg: screenshot of the completed viewer.
+
+Validation: Python HTTP-range tests, Node timeline tests, actual range-response byte
+comparison, endpoint restrictions, and Chrome playback with original and recovered
+six-camera groups. Shared seeking, 2x playback, missing views, automatic transition,
+and event-type filtering were exercised in Chrome.
