@@ -44,7 +44,8 @@ export function UploadDrive() {
     [drag, setDrag] = useState(false),
     [busy, setBusy] = useState(false),
     [progress, setProgress] = useState(0);
-  const [recipe, setRecipe] = useState("r9_ultra"),
+  const [worldlabsKey, setWorldlabsKey] = useState("");
+  const [recipe, setRecipe] = useState("ultra"),
     [quality, setQuality] = useState("hybrid"),
     [offset, setOffset] = useState("4"),
     [length, setLength] = useState("24");
@@ -84,6 +85,17 @@ export function UploadDrive() {
   }
   async function submit() {
     if (count !== 6 || busy) return;
+    if (!health?.personal_keys) {
+      setError("Restart the Rig API to enable personal World Labs keys.");
+      return;
+    }
+    if (
+      (health.auth_mode !== "local" || worldlabsKey.trim()) &&
+      !/^[!-~]{8,4096}$/.test(worldlabsKey.trim())
+    ) {
+      setError("Enter a valid World Labs API key without spaces.");
+      return;
+    }
     const start = Number(offset),
       seconds = Number(length);
     if (
@@ -116,12 +128,14 @@ export function UploadDrive() {
     key.current ||= crypto.randomUUID();
     const body = new FormData();
     cameras.forEach(([role]) => body.append(role, files[role]!));
+    body.append("worldlabs_api_key", worldlabsKey);
     body.append("recipe", recipe);
     body.append("quality", quality);
     body.append("offset_seconds", offset);
     body.append("duration_seconds", length);
     try {
       const job = await upload(body, key.current, setProgress);
+      setWorldlabsKey("");
       router.push(`/drives/${job.id}`);
     } catch (e) {
       setError((e as Error).message);
@@ -258,6 +272,27 @@ export function UploadDrive() {
           </div>
           <fieldset disabled={busy} className="space-y-6">
             <div className="space-y-2">
+              <Label htmlFor="worldlabs-key">World Labs API key</Label>
+              <Input
+                id="worldlabs-key"
+                type="password"
+                autoComplete="off"
+                spellCheck={false}
+                value={worldlabsKey}
+                maxLength={4096}
+                placeholder="Paste your API key"
+                aria-describedby="worldlabs-key-help"
+                onChange={(e) => {
+                  setWorldlabsKey(e.target.value);
+                  changed();
+                }}
+              />
+              <p id="worldlabs-key-help" className="text-sm leading-relaxed text-muted-foreground">
+                Generation uses your World Labs credits. Your key is encrypted for
+                this job and retries, then deleted when the world is complete.
+              </p>
+            </div>
+            <div className="space-y-2">
               <Label>Reconstruction</Label>
               <Select
                 value={recipe}
@@ -274,12 +309,12 @@ export function UploadDrive() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="r9_ultra">R9 Ultra</SelectItem>
-                  <SelectItem value="r9_standard">R9 Standard</SelectItem>
+                  <SelectItem value="ultra">Ultra</SelectItem>
+                  <SelectItem value="standard">Standard</SelectItem>
                 </SelectContent>
               </Select>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                {recipe === "r9_ultra"
+                {recipe === "ultra"
                   ? "Detailed street reconstruction with extended distance coverage."
                   : "The original refined street reconstruction."}
               </p>
@@ -358,6 +393,7 @@ export function UploadDrive() {
             disabled={
               busy ||
               count !== 6 ||
+              !health?.personal_keys ||
               !health?.preflight.ready ||
               !health?.worker_alive
             }
@@ -393,6 +429,11 @@ export function UploadDrive() {
           className="mt-6 rounded-md border border-destructive/20 bg-red-50 p-4 text-sm text-destructive"
         >
           {error}
+        </p>
+      )}
+      {health && !health.personal_keys && (
+        <p role="status" className="mt-6 rounded-md border p-4 text-sm text-muted-foreground">
+          Restart the Rig API to enable personal World Labs keys.
         </p>
       )}
       {(healthError ||

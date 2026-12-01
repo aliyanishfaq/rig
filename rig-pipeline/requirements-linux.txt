@@ -1,0 +1,13 @@
+# CPU processing on Fly; provider inference remains hosted by World Labs.
+numpy==2.0.2
+scipy==1.13.1
+opencv-python-headless==4.11.0.86
+Pillow==11.3.0
+pycolmap==3.12.6
+trimesh==4.12.2
+transformers==4.57.3
+sentencepiece==0.2.2
+plyfile==1.1.3
+jsonschema==4.25.1
+httpx==0.28.1
+cryptography==50.0.2

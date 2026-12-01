@@ -1,0 +1,18 @@
+# The build context is an allowlist. Private recordings and credentials never enter it.
+**
+!rig-pipeline/
+!rig-pipeline/**
+!reconstruction/
+!reconstruction/**/
+!reconstruction/**/*.py
+!viewer/
+!viewer/package.json
+!viewer/package-lock.json
+!viewer/app/
+!viewer/app/**
+**/__pycache__/**
+**/tests/**
+**/research/**
+**/.env*
+**/*.log
+**/node_modules/**

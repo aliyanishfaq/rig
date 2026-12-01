@@ -42,4 +42,9 @@ export type Job = {
   error?: string | { message: string };
   review: { status: string; note: string };
 };
-export type Health = { worker_alive: boolean; preflight: { ready: boolean } };
+export type Health = {
+  auth_mode?: string;
+  personal_keys?: boolean;
+  worker_alive: boolean;
+  preflight: { ready: boolean };
+};

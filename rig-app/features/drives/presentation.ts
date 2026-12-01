@@ -6,9 +6,9 @@ export function duration(seconds: number) {
 export function recipe(job: Job) {
   const r = job.options.recipe || job.options.street_recipe || "";
   return /ultra|distance-refined|r9_refined/.test(r)
-    ? "R9 Ultra"
+    ? "Ultra"
     : /standard|exposure-handover|^r9$/.test(r)
-      ? "R9 Standard"
+      ? "Standard"
       : "Earlier recipe";
 }
 export function status(job: Job) {

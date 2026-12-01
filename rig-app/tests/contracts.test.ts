@@ -12,9 +12,10 @@ test('artifacts resolve to local proxy',()=>{assert.equal(artifact('http://127.0
 test('foreign and missing origins cannot write',async()=>{
  for(const origin of ['https://foreign.example',undefined]){assert.equal((await proxy(new Request('http://localhost:3000/api/pipeline/jobs',{method:'POST',headers:origin?{origin}:{}}),['jobs'])).status,403);}
 });
-test('six-file streaming upload preserves idempotency and translates origin',async(t)=>{
+test('six-file upload streams the personal key without putting it in headers or URLs',async(t)=>{
  const body=new FormData(); for(const role of ['front','back','left_pillar','right_pillar','left_repeater','right_repeater'])body.append(role,new Blob([role]),`${role}.mp4`);
- t.mock.method(globalThis,'fetch',async(url:string,init:RequestInit)=>{assert.equal(url,'http://127.0.0.1:8008/jobs');const h=new Headers(init.headers);assert.equal(h.get('origin'),'http://127.0.0.1:8008');assert.equal(h.get('idempotency-key'),'safe-retry-key');const parsed=await new Response(init.body,{headers:h}).formData();assert.equal([...parsed.keys()].length,6);return Response.json({id:'job-1'},{status:202});});
+ body.append('worldlabs_api_key','test-personal-key');
+ t.mock.method(globalThis,'fetch',async(url:string,init:RequestInit)=>{assert.equal(url,'http://127.0.0.1:8008/jobs');const h=new Headers(init.headers);assert.equal(h.get('origin'),'http://127.0.0.1:8008');assert.equal(h.get('idempotency-key'),'safe-retry-key');const parsed=await new Response(init.body,{headers:h}).formData();assert.equal([...parsed.keys()].length,7);assert.equal(parsed.get('worldlabs_api_key'),'test-personal-key');assert.ok(!JSON.stringify([...h.entries()]).includes('test-personal-key'));return Response.json({id:'job-1'},{status:202});});
  assert.equal((await proxy(new Request('http://localhost:3000/api/pipeline/jobs',{method:'POST',headers:{origin:'http://localhost:3000','idempotency-key':'safe-retry-key'},body}),['jobs'])).status,202);
 });
 test('byte ranges survive proxy for video seeking',async(t)=>{

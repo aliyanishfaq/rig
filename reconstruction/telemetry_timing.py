@@ -45,6 +45,10 @@ def parse_metadata(nal):
     return fields
 
 
+class MissingTelemetryError(ValueError):
+    """The encoded video contains no uniquely timed Tesla metadata samples."""
+
+
 def load_stream(clip):
     path = ROOT / clip["source_relative_to_repo"]
     packets = json.loads(
@@ -86,7 +90,9 @@ def load_stream(clip):
             samples.append(metadata[0])
             times.append(float(packet["pts_time"]))
     times = np.asarray(times)
-    if not len(times) or np.any(np.diff(times) <= 0):
+    if not len(times):
+        raise MissingTelemetryError("No uniquely timed Tesla telemetry samples in the video")
+    if np.any(np.diff(times) <= 0):
         raise ValueError(
             "SEI and presentation timestamps do not have a one-to-one monotonic correspondence"
         )

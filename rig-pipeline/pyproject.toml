@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rig-pipeline"
+version = "0.1.0"
+description = "Durable six-camera reconstruction with Standard and Ultra"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "httpx==0.28.1",
+  "cryptography==50.0.2",
+]
+
+[project.optional-dependencies]
+api = ["fastapi==0.165.0", "uvicorn==0.54.0", "python-multipart==0.0.34"]
+worker = ["jsonschema==4.25.1", "numpy>=1.24", "scipy>=1.10", "Pillow>=10", "sentencepiece==0.2.2"]
+dev = ["build>=1.2", "ruff>=0.9"]
+
+[project.scripts]
+rig-pipeline = "rig_pipeline.cli:main"
+rig-pipeline-worker = "rig_pipeline.worker:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["rig_pipeline"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["F"]

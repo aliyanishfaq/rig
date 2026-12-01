@@ -1,6 +1,6 @@
 # Rig web app
 
-The local app is now Next.js, at **http://127.0.0.1:3000**. The existing FastAPI service, durable worker, saved jobs, and R9 recipes remain the processing backend. The launcher no longer starts Streamlit. Its retired source and tests are retained under `rig-pipeline/legacy/` only as a migration reference.
+The local app is now Next.js, at **http://127.0.0.1:3000**. The existing FastAPI service, durable worker, saved jobs, and Standard/Ultra recipes remain the processing backend. The Streamlit implementation has been removed. The backend is the installable `rig-pipeline` package and runs only Standard and Ultra. The upload form accepts a personal World Labs API key; see the backend README for encryption and retention.
 
 From the Rig root:
 
@@ -27,7 +27,7 @@ Uses TypeScript, Tailwind 4, Radix/shadcn, SWR, Lucide, and Sonner, matching the
 ## Flow
 
 1. Select six original synchronized MP4 clips. Tesla camera filenames map automatically; individual slots support other names. Empty, oversized, and non-MP4 files are rejected before submission. Each slot can be replaced or removed.
-2. Choose R9 Ultra (default) or R9 Standard, start offset, and 6–24 second duration. Optional draft-only mode is separate from recipe selection.
+2. Choose Ultra (default) or Standard, start offset, and 6–24 second duration. Optional draft-only mode is separate from recipe selection.
 3. Submit the multipart request with a UUID idempotency key. An uncertain network failure retains the key for retry while files/options remain unchanged. Upload bytes have measured progress; processing has named stages and elapsed times, without a fabricated completion percentage or ETA.
 4. Poll durable job status every three seconds while active. Concurrent stages appear together. The library polls every five seconds.
 5. Open the draft as soon as the backend exposes it, including interactive-only previews. Completed output uses separate final artifact URLs. Watch/download video or embed/open the persistent 3D replay. Existing controls handle playback, pause, scrub, orbit, and camera selection.
@@ -35,9 +35,16 @@ Uses TypeScript, Tailwind 4, Radix/shadcn, SWR, Lucide, and Sonner, matching the
 
 ## API boundary
 
-`RIG_API_URL` defaults to `http://127.0.0.1:8008` and is server-only. The browser uses `/api/pipeline/*`. The gateway only permits the jobs/health/explore namespaces, rejects foreign-origin writes, forwards idempotency and byte-range headers, and streams request/response bodies. Replay relative assets stay under the same proxy prefix. No credentials or raw footage are served through artifact routes.
+`RIG_API_URL` defaults to `http://127.0.0.1:8008` locally. Production points to
+`https://rigworlds-pipeline.fly.dev`. Control requests pass through the authenticated
+`/api/pipeline/*` gateway. Uploads request a same-origin upload target, then stream
+six videos directly to Fly with the user's verified session token. The key stays
+in component memory until upload acceptance. This avoids Vercel Function body limits.
 
-This remains a local application bound to loopback, not a hosted multi-user service. A public deployment needs durable hosted media and a deliberate large-upload/worker architecture. Do not expose these local services directly.
+Private media uses short-lived, job-scoped signed URLs through the `/media/access/*`
+external rewrite, preserving same-origin interactive controls. No credentials or
+raw footage are exposed as artifacts. See the [deployment instructions](../rig-pipeline/deploy/README.md)
+for secrets, persistent storage, readiness and automatic Fly deployments.
 
 ## Checks
 
@@ -51,7 +58,7 @@ PYTHONPATH=viewer data/tools/rig-pipeline-web-venv/bin/python -m unittest discov
 npm test --prefix viewer
 ```
 
-Browser verification used existing saved R9 Ultra assets: library → result → embedded interactive replay, playback, pause at 12 seconds, scrub, and changed orbit with time remaining fixed. A range request through the Next.js proxy returned HTTP 206. No new paid reconstruction was started for this frontend migration.
+Browser verification used existing saved Ultra assets: library → result → embedded interactive replay, playback, pause at 12 seconds, scrub, and changed orbit with time remaining fixed. A range request through the Next.js proxy returned HTTP 206. No new paid reconstruction was started for this frontend migration.
 
 ## Email sign-in, My worlds, and Explore
 
@@ -72,9 +79,13 @@ Next.js reads `rig-app/.env.local`; FastAPI needs its own process environment. N
 
 `/` and `/explore` are public. `/drives` is My worlds and requires sign-in. New uploads are private and belong to the verified account. A completed world's sharing form publishes its rendered video and interactive replay; original camera clips stay private. Make private removes it from Explore and revokes future public asset requests, including video range requests. It cannot erase copies visitors already downloaded. Legacy ownerless jobs are never auto-assigned or published.
 
-The Supabase catalog is cloud-backed, but source clips, job execution, and rendered assets still reside on this Mac. The API verifies local job ownership and successful completion before serving published assets, even when a catalog record was written directly through Supabase. This version needs its worker and file server running. A public deployment still needs durable hosted media and worker infrastructure; this is not yet a globally available service.
+The Supabase catalog is cloud-backed. Production source clips, execution and
+rendered assets reside on the Fly volume. The API verifies job ownership and
+successful completion before serving published assets. Existing local runs are
+not migrated automatically. Public Explore examples remain in Vercel Blob.
 
-Local-only development can use `RIG_AUTH_MODE=local`, which bypasses account isolation and must never be used for a public deployment. Keep FastAPI internal. The Next.js gateway fails closed if the API authentication mode differs.
+Local development can use `RIG_AUTH_MODE=local`; remote origins require authenticated
+mode. The gateway fails closed if the frontend and API authentication modes differ.
 
 ## Interactive viewer controls
 

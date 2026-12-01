@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 from sequence import ROOT, select_segment, timestamp, nearest_sample, probe_frames
@@ -20,7 +21,10 @@ def extract_camera(camera, clip, origin, duration, fps, width, destination):
     samples = []
     folder = destination/'images'/camera
     folder.mkdir(parents=True)
-    expression = '+'.join(f'eq(n,{index})' for index in selected)
+    # FFmpeg's expression parser has a depth limit. Group long selections so
+    # the left-associative addition stays shallow for full-length sequences.
+    terms = [f'eq(n,{index})' for index in selected]
+    expression = '+'.join('(' + '+'.join(terms[i:i+16]) + ')' for i in range(0, len(terms), 16))
     result = subprocess.run(['ffmpeg','-hide_banner','-loglevel','warning','-xerror','-i',str(source),
         '-vf',f"select='{expression}',scale={width}:-2",'-fps_mode','vfr','-q:v','2','-start_number','0',
         str(folder/'%06d.jpg')],capture_output=True,text=True)
@@ -40,7 +44,7 @@ def extract_camera(camera, clip, origin, duration, fps, width, destination):
     after = source.stat()
     if (before.st_size,before.st_mtime_ns) != (after.st_size,after.st_mtime_ns):
         raise RuntimeError('Source video changed during extraction')
-    return camera, {'clip_id':clip['id'],'source_relative_to_repo':str(source.relative_to(ROOT)),
+    return camera, {'clip_id':clip['id'],'source_relative_to_repo':os.path.relpath(source, ROOT),
         'camera_label_basis':clip['camera_basis'],'source_group':clip['group'],
         'capture_start_utc':clip['capture_start_utc'],'source_size':before.st_size,
         'source_mtime_ns':before.st_mtime_ns,'decode_warnings':result.stderr,'samples':samples}
@@ -61,20 +65,24 @@ def main():
     if Path(args.name).name != args.name or args.name in {'.','..'}:
         raise ValueError('Pilot name must be a single directory name')
     event,segment,clips = select_segment(args.segment, allow_partial=args.allow_partial)
-    origin = max(timestamp(c['capture_start_utc']) for c in clips.values())+args.offset
-    if any(origin+args.duration > timestamp(c['capture_start_utc'])+c['duration_seconds'] for c in clips.values()):
+    prepare(event, segment, clips, args.offset, args.duration, args.fps, args.width,
+            ROOT/'data/reconstruction'/args.name)
+
+
+def prepare(event, segment, clips, offset, duration, fps, width, destination):
+    origin = max(timestamp(c['capture_start_utc']) for c in clips.values())+offset
+    if any(origin+duration > timestamp(c['capture_start_utc'])+c['duration_seconds'] for c in clips.values()):
         raise ValueError('Requested interval is not covered by every camera')
-    destination = ROOT/'data/reconstruction'/args.name
     destination.mkdir(parents=True,exist_ok=False)
     manifest = {'schema_version':1,'status':'extracting','event_id':event['id'],'segment_id':segment['id'],
-        'missing_cameras':segment['missing_cameras'],'origin_unix_seconds':origin,'duration_seconds':args.duration,'sample_rate':args.fps,
+        'missing_cameras':segment['missing_cameras'],'origin_unix_seconds':origin,'duration_seconds':duration,'sample_rate':fps,
         'synchronization':'nominal metadata + actual frame PTS; inter-camera exposure offsets not yet calibrated',
         'calibration_status':'unknown_intrinsics_extrinsics_and_trajectory','cameras':{}}
     manifest_path = destination/'sequence.json'
     manifest_path.write_text(json.dumps(manifest,indent=2)+'\n')
     try:
         with ThreadPoolExecutor(max_workers=3) as pool:
-            futures = [pool.submit(extract_camera,camera,clip,origin,args.duration,args.fps,args.width,destination)
+            futures = [pool.submit(extract_camera,camera,clip,origin,duration,fps,width,destination)
                        for camera,clip in clips.items()]
             for future in futures:
                 camera,result = future.result();manifest['cameras'][camera]=result

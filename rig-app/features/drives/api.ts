@@ -13,18 +13,21 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 export function artifact(url?: string) {
   if (!url) return undefined;
   const parsed = new URL(url, "http://localhost");
+  if (parsed.pathname.startsWith("/access/")) return "/media" + parsed.pathname;
   return parsed.pathname.startsWith("/jobs/")
     ? "/api/pipeline" + parsed.pathname
     : undefined;
 }
-export function upload(
+export async function upload(
   body: FormData,
   key: string,
   onProgress: (percent: number) => void,
 ): Promise<Job> {
+  const target = await api<{url:string; authorization?:string}>("/upload-target", {method:"POST"});
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/pipeline/jobs");
+    xhr.open("POST", target.url);
+    if (target.authorization) xhr.setRequestHeader("Authorization", target.authorization);
     xhr.setRequestHeader("Idempotency-Key", key);
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable)

@@ -1,4 +1,5 @@
-// Only the local pipeline is reachable. Bodies and artifacts stream without buffering.
+import { pipelineOrigin } from "./pipeline-origin";
+// Forward only to the operator-configured local or HTTPS backend.
 export async function proxy(
   request: Request,
   path: string[],
@@ -34,14 +35,12 @@ export async function proxy(
     );
   }
   if (
-    !["jobs", "health", "explore"].includes(path[0]) || (path[0] === "explore" && !publicRead) ||
+    !["jobs", "health", "explore", "upload-target"].includes(path[0]) || (path[0] === "explore" && !publicRead) ||
     path.some((p) => p === ".." || p === "." || /[\\/]/.test(p))
   ) {
     return new Response("Not found", { status: 404 });
   }
-  const base = new URL(process.env.RIG_API_URL || "http://127.0.0.1:8008");
-  if (!["127.0.0.1", "localhost", "[::1]"].includes(base.hostname))
-    throw new Error("Rig API must be loopback.");
+  const base = pipelineOrigin();
   const headers = new Headers();
   for (const key of [
     "content-type",
@@ -69,6 +68,15 @@ export async function proxy(
       if (!readiness.ok || (await readiness.json()).auth_mode !== mode) {
         return Response.json({detail:'The API must enable matching authentication before this app can access it.'}, {status:503});
       }
+    }
+    if (path.length === 1 && path[0] === "upload-target") {
+      if (request.method !== "POST") return new Response(null, {status:405});
+      return Response.json(base.protocol === "https:"
+        ? {url: `${base.origin}/jobs`, authorization: `Bearer ${accessToken}`}
+        : {url: "/api/pipeline/jobs"}, {headers:{"Cache-Control":"private, no-store"}});
+    }
+    if (base.protocol === "https:" && request.method === "POST" && path.length === 1 && path[0] === "jobs") {
+      return Response.json({detail:"Upload videos directly to the authenticated upload target."}, {status:413});
     }
     const upstream = await fetch(
       `${base.origin}/${path.map(encodeURIComponent).join("/")}${new URL(request.url).pathname.endsWith("/") ? "/" : ""}${new URL(request.url).search}`,

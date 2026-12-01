@@ -10,7 +10,7 @@ import type {Job} from '../features/drives/types';
 const base: Job = {
   id:'ready-world',status:'running',created_at:'2026-11-28T00:00:00Z',
   elapsed_seconds:120,current_stage:'render',active_stages:['render'],stages:[],
-  options:{duration_seconds:24,offset_seconds:4,quality:'hybrid',recipe:'r9_ultra'},
+  options:{duration_seconds:24,offset_seconds:4,quality:'hybrid',recipe:'ultra'},
   artifacts:{replay_url:'http://127.0.0.1:8008/jobs/ready-world/replay/'},
   preview_artifacts:{replay_url:'http://127.0.0.1:8008/jobs/ready-world/preview/replay/',video_url:'http://127.0.0.1:8008/jobs/ready-world/preview/artifacts/video.mp4'},
   final_replay:{ready_at:'2026-11-28T00:02:00Z',interactive_elapsed_seconds:120},
