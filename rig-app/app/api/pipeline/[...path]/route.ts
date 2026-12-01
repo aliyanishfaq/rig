@@ -1,6 +1,7 @@
 import { proxy } from "@/lib/pipeline-proxy";
 import { authMode } from "@/lib/auth/config";
 import { createClient } from "@/lib/supabase/server";
+import { featuredResponse } from "@/lib/featured-worlds";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 async function handler(
@@ -8,7 +9,13 @@ async function handler(
   context: { params: Promise<{ path: string[] }> },
 ) {
   const path = (await context.params).path;
-  if (path[0] === "explore") return proxy(request, path);
+  if (path[0] === "explore") {
+    try {
+      return (await featuredResponse(request, path)) ?? proxy(request, path);
+    } catch {
+      return Response.json({ detail: "Explore is temporarily unavailable." }, { status: 503 });
+    }
+  }
   let accessToken: string | undefined;
   if (authMode() !== "local") {
     try {

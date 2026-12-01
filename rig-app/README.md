@@ -81,3 +81,16 @@ Local-only development can use `RIG_AUTH_MODE=local`, which bypasses account iso
 `rig-app/features/viewer/interactive-viewer.tsx` provides the shadcn camera selector, playback/timeline/fullscreen bar, and options menu. `replay-bridge.ts` adapts the same-origin published replay controls, hides their legacy header/footer at runtime, and expands the canvas. It does not rewrite saved scenes or alter geometry, timestamps, recipes, or assets. Fullscreen retains the React controls and menus. Iframe focus changes do not toggle playback; the renderer still handles document visibility.
 
 The bridge requires the published `#viewport`, `#play`, `#scrub`, `#view`, `#world`, `#speed`, and `#reset` elements. Contract tests cover playback, paused seeking, camera/world changes, focus handling, and disposal. An incompatible replay offers a reload action. Browser verification covered existing Ultra assets, fullscreen menus, camera selection, timeline seeking, and orbit while paused.
+# Published Explore examples
+
+`RIG_EXPLORE_CATALOG_URL` optionally points to a public Vercel Blob JSON catalog
+with a `worlds` array. Each entry supplies `id`, `title`, `creator_name`,
+`published_at`, and `asset_base`. Only explicitly published example assets belong
+in this store: `video.mp4`, `poster.jpg`, and the self-contained `replay/` bundle.
+Private uploads remain in the authenticated pipeline.
+
+Examples appear on the first Explore page alongside community publications and
+remain available if the processing API is offline. Video and scene assets load
+directly from Blob; replay HTML stays same-origin for the existing controls.
+The catalog can be updated without hard-coding worlds into the app or rebuilding.
+
