@@ -9,10 +9,12 @@ export async function proxy(
   const requestUrl = new URL(request.url);
   const host = request.headers.get("host") || requestUrl.host;
   const publicUrl = new URL(`${requestUrl.protocol}//${host}`);
-  const googleMode = process.env.RIG_AUTH_MODE === "google";
+  const publicRead = path[0] === "explore" && ["GET", "HEAD"].includes(request.method);
+  const mode = process.env.RIG_AUTH_MODE || "local";
+  const authenticatedMode = mode !== "local";
   const expectedSite = process.env.RIG_SITE_URL;
   if (
-    googleMode
+    authenticatedMode
       ? !expectedSite || publicUrl.host !== new URL(expectedSite).host
       : !["127.0.0.1", "localhost", "[::1]"].includes(publicUrl.hostname)
   ) {
@@ -21,7 +23,7 @@ export async function proxy(
       { status: 403 },
     );
   }
-  const origin = googleMode ? new URL(expectedSite!).origin : publicUrl.origin;
+  const origin = authenticatedMode ? new URL(expectedSite!).origin : publicUrl.origin;
   if (
     !["GET", "HEAD"].includes(request.method) &&
     request.headers.get("origin") !== origin
@@ -32,7 +34,7 @@ export async function proxy(
     );
   }
   if (
-    !["jobs", "health"].includes(path[0]) ||
+    !["jobs", "health", "explore"].includes(path[0]) || (path[0] === "explore" && !publicRead) ||
     path.some((p) => p === ".." || p === "." || /[\\/]/.test(p))
   ) {
     return new Response("Not found", { status: 404 });
@@ -52,20 +54,20 @@ export async function proxy(
     if (value) headers.set(key, value);
   }
   headers.set("origin", base.origin);
-  headers.set("x-rig-auth-mode", googleMode ? "google" : "local");
-  if (googleMode) {
+  headers.set("x-rig-auth-mode", mode);
+  if (authenticatedMode && !publicRead) {
     if (!accessToken)
       return Response.json(
-        { detail: "Sign in with Google to continue." },
+        { detail: "Sign in to continue." },
         { status: 401 },
       );
     headers.set("authorization", `Bearer ${accessToken}`);
   }
   try {
-    if (googleMode) {
+    if (authenticatedMode && !publicRead) {
       const readiness = await fetch(`${base.origin}/health/live`, { cache: 'no-store', signal: request.signal });
-      if (!readiness.ok || (await readiness.json()).auth_mode !== 'google') {
-        return Response.json({detail:'The API must enable Google authentication before this app can access it.'}, {status:503});
+      if (!readiness.ok || (await readiness.json()).auth_mode !== mode) {
+        return Response.json({detail:'The API must enable matching authentication before this app can access it.'}, {status:503});
       }
     }
     const upstream = await fetch(

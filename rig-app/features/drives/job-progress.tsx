@@ -21,14 +21,13 @@ export function JobProgress({ job }: { job: Job }) {
       </div>
       {job.status === "running" || job.status === "queued" ? (
         <div role="status" className="mb-6 rounded-md bg-muted p-4">
-          <p className="text-sm font-medium">
+          <p className="processing-shimmer w-fit text-sm font-medium">
             {running.length
-              ? running.map((s) => stageTitle(s.name)).join(" · ")
+              ? stageTitle(running[0].name)
               : "Preparing the next step"}
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            You can leave this page and return from Your drives. Processing
-            continues while the local service is running.
+            You can return to this world from My worlds.
           </p>
         </div>
       ) : null}

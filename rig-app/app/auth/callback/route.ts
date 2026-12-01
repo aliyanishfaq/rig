@@ -7,13 +7,16 @@ export async function GET(request: Request) {
       new URL("/login?error=configuration", request.url),
     );
   const code = new URL(request.url).searchParams.get("code");
+  const response = NextResponse.redirect(new URL("/drives", authConfig().site));
+  response.headers.set("Cache-Control", "private, no-store");
   if (code) {
-    const client = await createClient();
-    const { error } = await client.auth.exchangeCodeForSession(code);
-    if (!error)
-      return NextResponse.redirect(new URL("/drives", authConfig().site));
+    const client = await createClient(response);
+    const flowId = new URL(request.url).searchParams.get("sb_flow_id");
+    const { data, error } = await client.auth.exchangeCodeForSession(
+      code, flowId ? { flowId } : undefined,
+    );
+    if (!error && data.session && data.user) return response;
   }
-  return NextResponse.redirect(
-    new URL("/login?error=callback", authConfig().site),
-  );
+  response.headers.set("location", new URL("/login?error=callback", authConfig().site).href);
+  return response;
 }

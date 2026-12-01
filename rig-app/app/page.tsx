@@ -1,4 +1,2 @@
-import { UploadDrive } from "@/features/drives/upload-drive";
-export default function Home() {
-  return <UploadDrive />;
-}
+import { Explore } from "@/features/worlds/explore";
+export default function Home() { return <Explore />; }

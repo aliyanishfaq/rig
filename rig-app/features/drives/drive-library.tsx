@@ -19,9 +19,9 @@ export function DriveLibrary() {
     <>
       <div className="mb-10 flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-semibold">Drives</h1>
+          <h1 className="text-4xl font-semibold">My worlds</h1>
           <p className="mt-3 text-muted-foreground">
-            {account?.mode === "google"
+            {account && account.mode !== "local"
               ? "Recordings saved to your account."
               : "Saved recordings from this local workspace."}
           </p>

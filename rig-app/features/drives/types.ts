@@ -20,6 +20,7 @@ export type Artifacts = {
   credits_url?: string;
 };
 export type Job = {
+  owner_id?: string;
   id: string;
   status: "queued" | "running" | "succeeded" | "failed" | "interrupted";
   created_at: string;

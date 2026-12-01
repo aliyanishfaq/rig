@@ -402,8 +402,7 @@ export function UploadDrive() {
           role="status"
           className="mt-6 rounded-md border p-4 text-sm text-muted-foreground"
         >
-          Processing is currently unavailable. Start the Rig pipeline to create
-          a world. Saved drives remain in your library.
+          Rig API is unavailable.
         </p>
       )}
     </div>

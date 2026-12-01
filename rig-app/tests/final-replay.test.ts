@@ -24,7 +24,7 @@ function html(job: Job) {
 test('actual detail selects refined interactive world while movie is unfinished',()=>{
   const page=html(base);
   assert.match(page,/Your world is ready/);
-  assert.match(page,/Explore your refined world while we render its video/);
+  assert.match(page,/24 seconds/);
   assert.match(page,/World ready · Rendering video/);
   assert.match(page,/src="\/api\/pipeline\/jobs\/ready-world\/replay\/"/);
   assert.doesNotMatch(page,/preview\/replay\/|<video|Save video|Reconstruction complete/);
@@ -32,7 +32,7 @@ test('actual detail selects refined interactive world while movie is unfinished'
 test('failed movie keeps world accessible and displays resume instead of completion',()=>{
   const job={...base,status:'failed' as const,error:{message:'Encoder interrupted'}};
   const page=html(job);
-  assert.match(page,/Your refined world is available/);
+  assert.match(page,/Your world is ready/);
   assert.match(page,/Resume processing/);
   assert.match(page,/Encoder interrupted/);
   assert.equal(status(job),'Needs attention');

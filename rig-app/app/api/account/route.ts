@@ -14,7 +14,7 @@ export async function GET() {
     } = await client.auth.getUser();
     return Response.json(
       {
-        mode: "google",
+        mode: authMode(),
         user: error || !user ? null : { email: user.email, id: user.id },
       },
       { headers: { "Cache-Control": "no-store" } },

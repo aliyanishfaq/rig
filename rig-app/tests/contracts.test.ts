@@ -44,3 +44,20 @@ test('Google gateway refuses a legacy API and forwards only server session crede
  assert.equal((await proxy(request(),['jobs'],'server-session')).status,503);assert.equal(calls,0);
  mode='google';assert.equal((await proxy(request(),['jobs'],'server-session')).status,200);assert.equal(calls,1);
 });
+
+test('email mode exposes public Explore without forwarding private credentials',async(t)=>{
+ const oldMode=process.env.RIG_AUTH_MODE,oldSite=process.env.RIG_SITE_URL;
+ process.env.RIG_AUTH_MODE='email';process.env.RIG_SITE_URL='https://rig.example';
+ t.after(()=>{if(oldMode===undefined)delete process.env.RIG_AUTH_MODE;else process.env.RIG_AUTH_MODE=oldMode;if(oldSite===undefined)delete process.env.RIG_SITE_URL;else process.env.RIG_SITE_URL=oldSite;});
+ let calls=0;
+ t.mock.method(globalThis,'fetch',async(url:string,init:RequestInit)=>{
+  calls++;assert.equal(url,'http://127.0.0.1:8008/explore?offset=24');
+  assert.equal(new Headers(init.headers).get('authorization'),null);
+  return Response.json({worlds:[],next_offset:null});
+ });
+ const response=await proxy(new Request('https://rig.example/api/pipeline/explore?offset=24',{headers:{authorization:'Bearer untrusted'}}),['explore'],'private-session');
+ assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');
+ assert.equal((await proxy(new Request('https://rig.example/api/pipeline/jobs'),['jobs'])).status,401);
+ assert.equal((await proxy(new Request('https://rig.example/api/pipeline/explore',{method:'POST',headers:{origin:'https://rig.example'}}),['explore'])).status,404);
+ assert.equal(calls,1);
+});

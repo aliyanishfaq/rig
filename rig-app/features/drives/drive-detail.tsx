@@ -12,6 +12,7 @@ import { InteractiveViewer } from "@/features/viewer/interactive-viewer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Publication } from "@/features/worlds/publication";
 import { Skeleton } from "@/components/ui/skeleton";
 export function DriveDetail({ id }: { id: string }) {
   const {
@@ -92,16 +93,7 @@ export function DriveDetail({ id }: { id: string }) {
                   : "Processing your clips"}
           </h1>
           <p className="mt-3 text-muted-foreground">
-            {job.options.duration_seconds} seconds · Six cameras ·{" "}
-            {final
-              ? "Play the drive or explore it from any angle."
-              : finalWorld
-                ? job.status === "running"
-                  ? "Explore your refined world while we render its video."
-                  : "Your refined world is available. Resume processing to finish its video."
-              : ready
-                ? "Explore the preview while we finish your world."
-                : "Follow along as your clips become a moving world."}
+            {job.options.duration_seconds} seconds
           </p>
         </div>
         {output.video_url && (
@@ -188,26 +180,33 @@ export function DriveDetail({ id }: { id: string }) {
             </TabsContent>
           </Tabs>
         </section>
-      ) : (
-        <div className="mb-8 flex min-h-72 flex-col items-center justify-center rounded-md border bg-white p-8 text-center">
-          <div className="mb-6 rounded-md bg-muted p-5">
-            <Box className="size-10" strokeWidth={1} />
-          </div>
-          <h2 className="text-xl font-semibold">
-            {job.status === "failed" || job.status === "interrupted"
-              ? "Processing paused"
-              : "Reconstructing the scene"}
-          </h2>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-            Your interactive preview will appear here as soon as it’s ready.
-            Street refinement can take several minutes.
-          </p>
-          {["queued", "running"].includes(job.status) && (
-            <Loader2 className="mt-6 size-5 animate-spin text-muted-foreground" />
-          )}
+      ) : null}
+      {job.status === "succeeded" && job.owner_id && <Publication id={id} />}
+      <div className={ready ? "" : "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_14rem]"}>
+        <div className="min-w-0">
+          <JobProgress job={job} />
         </div>
-      )}
-      <JobProgress job={job} />
+        {!ready && (
+          <aside className="flex aspect-square w-56 max-w-full flex-col justify-between rounded-md border bg-white p-5 lg:col-start-2 lg:row-start-1">
+            <div className="flex items-center justify-between">
+              <Box className="size-7" strokeWidth={1.25} aria-hidden="true" />
+              {["queued", "running"].includes(job.status) && (
+                <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
+              )}
+            </div>
+            <div>
+              <h2 className="text-sm font-medium">
+                {job.status === "failed" || job.status === "interrupted"
+                  ? "Processing paused"
+                  : "Reconstructing the scene"}
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                Your interactive preview will appear when it’s ready.
+              </p>
+            </div>
+          </aside>
+        )}
+      </div>
       {output.credits_url && (
         <a
           href={artifact(output.credits_url)}

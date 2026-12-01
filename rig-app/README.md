@@ -35,9 +35,9 @@ Uses TypeScript, Tailwind 4, Radix/shadcn, SWR, Lucide, and Sonner, matching the
 
 ## API boundary
 
-`RIG_API_URL` defaults to `http://127.0.0.1:8008` and is server-only. The browser uses `/api/pipeline/*`. The gateway only permits the jobs/health namespace, rejects foreign-origin writes, forwards idempotency and byte-range headers, and streams request/response bodies. Replay relative assets stay under the same proxy prefix. No credentials or raw footage are served through artifact routes.
+`RIG_API_URL` defaults to `http://127.0.0.1:8008` and is server-only. The browser uses `/api/pipeline/*`. The gateway only permits the jobs/health/explore namespaces, rejects foreign-origin writes, forwards idempotency and byte-range headers, and streams request/response bodies. Replay relative assets stay under the same proxy prefix. No credentials or raw footage are served through artifact routes.
 
-This remains a local application bound to loopback, not a hosted multi-user service. A public deployment needs authentication, per-user storage and job authorization, and a deliberate large-upload architecture. Do not expose these local services directly.
+This remains a local application bound to loopback, not a hosted multi-user service. A public deployment needs durable hosted media and a deliberate large-upload/worker architecture. Do not expose these local services directly.
 
 ## Checks
 
@@ -53,28 +53,28 @@ npm test --prefix viewer
 
 Browser verification used existing saved R9 Ultra assets: library → result → embedded interactive replay, playback, pause at 12 seconds, scrub, and changed orbit with time remaining fixed. A range request through the Next.js proxy returned HTTP 206. No new paid reconstruction was started for this frontend migration.
 
-## Google sign-in and per-user drives
+## Email sign-in, My worlds, and Explore
 
-The implementation follows Orchestrator: Google OAuth through Supabase Auth, a PKCE callback at `/auth/callback`, and Supabase SSR cookies. Next.js forwards the access token to FastAPI. **FastAPI independently verifies it** with the configured Supabase Auth `/auth/v1/user` endpoint on each protected request. Ownership uses the verified user ID, never a browser-supplied user ID or editable profile metadata.
+Rig uses its personal Supabase project (`ftxhmqgwhbcpzoocwtzj`) for Auth and the `rig_worlds` ownership/publication catalog. Google credentials are not required. Supabase SSR stores the session in cookies; FastAPI independently verifies its bearer token with Supabase Auth and requires a confirmed email. Never trust a browser-supplied owner ID.
 
-Configure both services using their environment (the launcher inherits exported variables):
+Configure **both** Next.js and FastAPI:
 
 ```text
-RIG_AUTH_MODE=google
-SUPABASE_URL=https://YOUR_RIG_PROJECT.supabase.co
+RIG_AUTH_MODE=email
+SUPABASE_URL=https://ftxhmqgwhbcpzoocwtzj.supabase.co
 SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 RIG_SITE_URL=http://127.0.0.1:3000
 ```
 
-The frontend also accepts these variables in `rig-app/.env.local` when started separately; that file does not configure FastAPI. In the chosen Rig Supabase project, enable Google with its OAuth client ID/secret, register the Supabase provider callback in Google Cloud, and allow `http://127.0.0.1:3000/auth/callback` in Supabase redirect URLs. Use the final HTTPS origin for deployment. Google client secrets stay in Supabase's provider settings. No service-role key is needed.
+Next.js reads `rig-app/.env.local`; FastAPI needs its own process environment. No service-role key is needed. Use an HTTPS site origin when deploying. Apply `supabase/worlds.sql` once to a new project; the Rig project already has this schema and column grants. Row-level security allows owners to manage their records and everyone to read published records.
 
-Both frontend and backend must enable Google mode. The gateway checks the backend mode before forwarding an authenticated request; mismatched or old backends fail closed. Login opens the current user's drives. Page requests refresh cookies, and route handlers refresh sessions for long-lived replay access.
+**Email delivery is configured.** Rig uses Resend SMTP (`smtp.resend.com:465`) with sender `Rig <signin@auth.rigworlds.com>`. The domain is verified and a real sign-in code was confirmed delivered on December 1, 2026. Both the Magic link or OTP and Confirm sign up templates use `supabase/email-code.html`, with subject `Your Rig sign-in code`. Credentials are stored only in Supabase SMTP settings. A completed browser code-verification round trip remains to be checked. For a new project, configure a verified SMTP sender and both templates before testing sign-in.
 
-Jobs persist `owner_id`. All list/detail/retry/review/video/preview/replay-asset requests enforce ownership; idempotency keys are also per-user. Existing jobs without owners remain local legacy records, never automatically assigned to the first signed-in user. Internal workers still process the full queue.
+`/` and `/explore` are public. `/drives` is My worlds and requires sign-in. New uploads are private and belong to the verified account. A completed world's sharing form publishes its rendered video and interactive replay; original camera clips stay private. Make private removes it from Explore and revokes future public asset requests, including video range requests. It cannot erase copies visitors already downloaded. Legacy ownerless jobs are never auto-assigned or published.
 
-Default `RIG_AUTH_MODE=local` retains the loopback development experience and is labeled **Local workspace**. It is not a user account or a public deployment mode. Keep FastAPI internal and proxy browser traffic through Next.js. `/health/live` exposes only service readiness and authentication mode for service coordination.
+The Supabase catalog is cloud-backed, but source clips, job execution, and rendered assets still reside on this Mac. The API verifies local job ownership and successful completion before serving published assets, even when a catalog record was written directly through Supabase. This version needs its worker and file server running. A public deployment still needs durable hosted media and worker infrastructure; this is not yet a globally available service.
 
-The Google flow and per-user backend are implemented; activation requires a selected Supabase project with Google enabled. Cross-user isolation is tested against a mocked Auth service. A real OAuth round trip remains to be verified after project configuration.
+Local-only development can use `RIG_AUTH_MODE=local`, which bypasses account isolation and must never be used for a public deployment. Keep FastAPI internal. The Next.js gateway fails closed if the API authentication mode differs.
 
 ## Interactive viewer controls
 

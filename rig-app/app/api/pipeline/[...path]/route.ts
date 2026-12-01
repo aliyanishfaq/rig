@@ -7,8 +7,10 @@ async function handler(
   request: Request,
   context: { params: Promise<{ path: string[] }> },
 ) {
+  const path = (await context.params).path;
+  if (path[0] === "explore") return proxy(request, path);
   let accessToken: string | undefined;
-  if (authMode() === "google") {
+  if (authMode() !== "local") {
     try {
       const client = await createClient();
       // This only extracts the token. FastAPI independently verifies it.
@@ -17,7 +19,7 @@ async function handler(
       } = await client.auth.getSession();
       if (!session)
         return Response.json(
-          { detail: "Sign in with Google to continue." },
+          { detail: "Sign in to continue." },
           { status: 401 },
         );
       accessToken = session.access_token;

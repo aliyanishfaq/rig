@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import useSWR from "swr";
-import { Plus, FolderClosed, LogOut } from "lucide-react";
+import { Plus, FolderClosed, LogOut, Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/app/login/actions";
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -24,15 +24,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
         <nav aria-label="Drives" className="flex gap-1 md:mt-8 md:flex-col">
           {[
+            { href: "/explore", label: "Explore", icon: Globe, active: path === "/" || path.startsWith("/explore") },
             {
               href: "/drives/new",
               label: "New drive",
               icon: Plus,
-              active: path === "/" || path === "/drives/new",
+              active: path === "/drives/new",
             },
             {
               href: "/drives",
-              label: "Previous drives",
+              label: "My worlds",
               icon: FolderClosed,
               active:
                 path === "/drives" ||
@@ -54,7 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <div className="hidden mt-auto text-xs text-muted-foreground md:block">
-          {account?.mode === "google" ? (
+          {account && account.mode !== "local" ? (
             account.user ? (
               <>
                 <p className="mb-3 break-all">{account.user.email}</p>
@@ -66,7 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </form>
               </>
             ) : (
-              <Link href="/login">Sign in with Google</Link>
+              <Link href="/login">Sign in</Link>
             )
           ) : account?.mode === "local" ? (
             <span>Local workspace</span>
@@ -81,8 +82,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <form action={signOut}>
             <button>Sign out · {account.user.email}</button>
           </form>
-        ) : account?.mode === "google" ? (
-          <Link href="/login">Sign in with Google</Link>
+        ) : account && account.mode !== "local" ? (
+          <Link href="/login">Sign in</Link>
         ) : account?.mode === "local" ? (
           "Local workspace"
         ) : null}
