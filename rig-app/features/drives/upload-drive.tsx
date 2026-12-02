@@ -288,8 +288,8 @@ export function UploadDrive() {
                 }}
               />
               <p id="worldlabs-key-help" className="text-sm leading-relaxed text-muted-foreground">
-                Generation uses your World Labs credits. Your key is encrypted for
-                this job and retries, then deleted when the world is complete.
+                Generation uses your World Labs credits. Your key is encrypted
+                and deleted when the job is complete.
               </p>
             </div>
             <div className="space-y-2">
