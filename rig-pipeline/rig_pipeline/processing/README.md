@@ -73,9 +73,11 @@ compositor screenshot synchronization; all 49 frames in a paired 2-second test
 had identical decoded RGB, while render time fell from 11.26 s to 4.10 s. This
 isolated benchmark does not establish the full pipeline's runtime. The default is 1280×720,
 24 fps. `render_width`, `render_height` and `render_fps` can override it. Hardware
-WebGL is required; software fallback fails rather than silently producing a
-very slow run. No Lambda provisioning or hosted video-generation substitute is
-used. The receipt records every ego/camera pose and the actual GPU renderer.
+WebGL is required by default; an unexpected software fallback fails explicitly.
+Set `RIG_RENDER_BACKEND=swiftshader` to select software rendering intentionally,
+as the Linux container does. Its runtime can differ substantially from hardware
+rendering. No Lambda provisioning or hosted video-generation substitute is used.
+The receipt records every ego/camera pose and the actual renderer.
 It also records visible traffic poses and uses the interactive viewer's 3 ms
 boundary policy. All street variants share identical actor assets and tracks.
 Preview publication uses `options['publication_name']='preview'` under

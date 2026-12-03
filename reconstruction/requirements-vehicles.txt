@@ -1,4 +1,0 @@
--r requirements.txt
-torchvision==0.23.0
-opencv-python==4.11.0.86
-scikit-image==0.24.0

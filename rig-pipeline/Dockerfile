@@ -12,14 +12,12 @@ RUN pip install --no-cache-dir torch==2.8.0 torchvision==0.23.0 --index-url http
  && pip install --no-cache-dir -r /tmp/rig-build/requirements-linux.txt
 COPY rig-pipeline/deploy/download_models.py /tmp/download_models.py
 RUN python /tmp/download_models.py
-COPY viewer/package.json viewer/package-lock.json ./viewer/
-RUN npm ci --prefix viewer --omit=dev
+COPY rig-pipeline/package.json rig-pipeline/package-lock.json ./rig-pipeline/
+RUN npm ci --prefix rig-pipeline --omit=dev
 COPY rig-pipeline ./rig-pipeline
-COPY reconstruction ./reconstruction
-COPY viewer/app ./viewer/app
 RUN pip install --no-cache-dir './rig-pipeline[api,worker]' \
  && ln -s /data /opt/rig/data
-ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/opt/rig/reconstruction \
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/opt/rig/rig-pipeline \
     RIG_PROJECT_ROOT=/opt/rig RIG_PIPELINE_DATA=/data/rig-pipeline \
     RIG_PROCESSING_PYTHON=/usr/local/bin/python RIG_PIPELINE_CHROME=/usr/bin/chromium \
     RIG_CHROME=/usr/bin/chromium RIG_RENDER_BACKEND=swiftshader \

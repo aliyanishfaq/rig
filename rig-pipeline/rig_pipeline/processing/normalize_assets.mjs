@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 const [project, input, output]=process.argv.slice(2);
-const load=p=>import(pathToFileURL(path.join(project,'viewer/node_modules/three',p)));
+const load=p=>import(pathToFileURL(path.join(project,'rig-pipeline/node_modules/three',p)));
 const THREE=await load('build/three.module.js');
 const {GLTFLoader}=await load('examples/jsm/loaders/GLTFLoader.js');
 const {GLTFExporter}=await load('examples/jsm/exporters/GLTFExporter.js');

@@ -15,8 +15,8 @@ def match_source_exposure(result, manifest, policy, output):
     A weak/contradictory exposure fit leaves the original field untouched.
     """
     from ..processing import configuration
-    from generative_street.source_quality import evaluate
-    from generative_street.field_appearance import correct
+    from rig_pipeline.reconstruction.generative_street.source_quality import evaluate
+    from rig_pipeline.reconstruction.generative_street.field_appearance import correct
 
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=True)

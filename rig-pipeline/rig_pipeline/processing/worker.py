@@ -114,16 +114,16 @@ def prepare(request):
     from concurrent.futures import ThreadPoolExecutor
     import numpy as np
     import pycolmap
-    from cross_clip.prepare import load_lenses
-    from drive_replay.reconstruct import supplied_clips
-    from drive_replay.geometry import Motion, mounting_poses
-    from drive_replay.stationary import StationaryMotion
-    from drive_replay.prepare import camera_frames
-    from prepare_sequence import prepare as extract
-    from generative_street.input import calibration
-    from generative_street.ego import export as export_ego
-    from sequence import CAMERAS
-    from telemetry_timing import MissingTelemetryError
+    from rig_pipeline.reconstruction.cross_clip.prepare import load_lenses
+    from rig_pipeline.reconstruction.drive_replay.reconstruct import supplied_clips
+    from rig_pipeline.reconstruction.drive_replay.geometry import Motion, mounting_poses
+    from rig_pipeline.reconstruction.drive_replay.stationary import StationaryMotion
+    from rig_pipeline.reconstruction.drive_replay.prepare import camera_frames
+    from rig_pipeline.reconstruction.prepare_sequence import prepare as extract
+    from rig_pipeline.reconstruction.generative_street.input import calibration
+    from rig_pipeline.reconstruction.generative_street.ego import export as export_ego
+    from rig_pipeline.reconstruction.sequence import CAMERAS
+    from rig_pipeline.reconstruction.telemetry_timing import MissingTelemetryError
 
     start = time.monotonic()
     work, cfg = Path(request["work"]), request["configuration"]
@@ -335,8 +335,8 @@ def masks(request):
     import trimesh
     from PIL import Image
     from torchvision.transforms.functional import to_tensor
-    from drive_replay.perception import vehicle_model
-    from masking import ego_body_mask, static_keep_mask, atlas_known_fraction
+    from rig_pipeline.reconstruction.drive_replay.perception import vehicle_model
+    from rig_pipeline.processing.masking import ego_body_mask, static_keep_mask, atlas_known_fraction
 
     start = time.monotonic()
     work, cfg = Path(request["work"]), request["configuration"]
@@ -460,7 +460,7 @@ def masks(request):
 
 def publish(request):
     import numpy as np
-    from generative_street.publish_moving import publish as publish_replay
+    from rig_pipeline.reconstruction.generative_street.publish_moving import publish as publish_replay
 
     start = time.monotonic()
     work, cfg = Path(request["work"]), request["configuration"]
@@ -664,13 +664,13 @@ def render(request):
 
 
 def traffic_geometry(request):
-    from traffic import geometry
+    from rig_pipeline.processing.traffic import geometry
 
     geometry(request)
 
 
 def traffic(request):
-    from traffic import run
+    from rig_pipeline.processing.traffic import run
 
     run(request)
 

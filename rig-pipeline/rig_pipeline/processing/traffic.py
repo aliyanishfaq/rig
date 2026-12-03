@@ -19,11 +19,11 @@ from rig_pipeline.processing.appearance import body_paint_pixels, apply_vehicle_
 def geometry(request):
     import pycolmap
     from concurrent.futures import ThreadPoolExecutor
-    from cross_clip.prepare import load_lenses
-    from drive_replay.geometry import Motion, mounting_poses
-    from drive_replay.stationary import StationaryMotion
-    from drive_replay.prepare import camera_frames
-    from telemetry_timing import MissingTelemetryError
+    from rig_pipeline.reconstruction.cross_clip.prepare import load_lenses
+    from rig_pipeline.reconstruction.drive_replay.geometry import Motion, mounting_poses
+    from rig_pipeline.reconstruction.drive_replay.stationary import StationaryMotion
+    from rig_pipeline.reconstruction.drive_replay.prepare import camera_frames
+    from rig_pipeline.reconstruction.telemetry_timing import MissingTelemetryError
     from worker import save, cached, receipt, fresh
 
     start = time.monotonic()
@@ -338,7 +338,7 @@ def appearance_color(items):
 
 def mesh_asset(kind, dimensions, color, output, library=None):
     import trimesh
-    from generative_street.vehicle_mesh import loft, plate, material, build_semi
+    from rig_pipeline.reconstruction.generative_street.vehicle_mesh import loft, plate, material, build_semi
 
     l, w, h = dimensions
     names = {
@@ -474,7 +474,7 @@ def _prefetch_vehicle_detections(views, start, cache, detector, checkpoint, batc
     """
     from PIL import Image
     from torchvision.transforms.functional import to_tensor
-    from drive_replay.perception import vehicle_instances
+    from rig_pipeline.reconstruction.drive_replay.perception import vehicle_instances
 
     if batch_size < 1:
         raise ValueError("Detection batch size must be positive")
@@ -501,8 +501,8 @@ def _prefetch_vehicle_detections(views, start, cache, detector, checkpoint, batc
 def run(request):
     import torch
     from PIL import Image
-    from drive_replay.perception import vehicle_model
-    from car_association import CameraTracker
+    from rig_pipeline.reconstruction.drive_replay.perception import vehicle_model
+    from rig_pipeline.reconstruction.car_association import CameraTracker
     from worker import save, cached, receipt, digest, fresh
 
     start = time.monotonic()

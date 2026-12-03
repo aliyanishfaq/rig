@@ -125,7 +125,7 @@ def preflight(options=None):
     for binary in ["ffmpeg", "ffprobe", str(cfg["node"])]:
         location = shutil.which(binary)
         checks.append({"name": Path(binary).name, "ok": bool(location), "detail": location or "Executable not found"})
-    addons = Path(cfg["project_root"]) / "viewer/node_modules/three/examples/jsm"
+    addons = Path(cfg["project_root"]) / "rig-pipeline/node_modules/three/examples/jsm"
     for relative in ["loaders/GLTFLoader.js", "utils/BufferGeometryUtils.js"]:
         checks.append({"name": relative, "ok": (addons / relative).is_file(), "detail": str(addons / relative)})
     classifier = (
@@ -173,7 +173,7 @@ def _worker(stage, request, cfg, emit, cancel_event=None):
     request_path = work / (stage + "-request.json")
     _save(request_path, request)
     env = os.environ.copy()
-    env["PYTHONPATH"] = os.pathsep.join([str(Path(cfg["project_root"]) / "reconstruction"), str(HERE.parents[1])])
+    env["PYTHONPATH"] = str(HERE.parents[1])
     env["TORCH_HOME"] = str(Path(cfg["project_root"]) / "data/models/torch")
     env["HF_HOME"] = str(Path(cfg["project_root"]) / "data/models/huggingface")
     log = work / (stage + ".log")
@@ -181,7 +181,7 @@ def _worker(stage, request, cfg, emit, cancel_event=None):
     emit(stage, "running", "Using uploaded footage and this job's saved stages")
     with log.open("a") as stream:
         result = _run_isolated(
-            [cfg["python"], str(HERE / "worker.py"), stage, str(request_path)],
+            [cfg["python"], "-m", "rig_pipeline.processing.worker", stage, str(request_path)],
             env,
             stream,
             timeout=3600,

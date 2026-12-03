@@ -1,34 +1,40 @@
 # Rig
 
-Local Tesla recording browser with synchronized camera views.
+Rig turns six synchronized Tesla dashcam feeds into moving 3D worlds you can play, pause and explore.
 
-## Run
+## Application
 
-Double-click `viewer/Launch Tesla Viewer.command`, or run:
+- [`rig-app/`](rig-app/README.md): Next.js app, email sign-in, private worlds and public Explore.
+- [`rig-pipeline/`](rig-pipeline/README.md): FastAPI API, workers, geometry preparation and replay renderer.
+- [`Standard`](rig-pipeline/recipes/standard/README.md) and [`Ultra`](rig-pipeline/recipes/ultra/README.md): supported recipes. Ultra is the upload default.
+- [`data/`](rig-pipeline/deploy/README.md): ignored private recordings, calibration, models and checkpoints. A fresh clone requires its own configured runtime assets.
+- `outputs/`: ignored exported MP4s, portable replays and local run reports.
+
+To run either recipe directly with Codex, another coding assistant, or a terminal,
+follow the [agent-neutral run guide](AGENTS.md). No web app or sign-in is required
+for local headless operation.
+
+## Local development
+
+Follow the package READMEs for dependencies and environment configuration, then start from the repository root:
 
 ```sh
-python3 viewer/server.py --open
+data/tools/rig-pipeline-web-venv/bin/python rig-pipeline/start.py
 ```
 
-The viewer runs at http://127.0.0.1:8765 and reads the local archive under `data/`.
-Keep the archive folders in place; no footage is uploaded or modified.
-
-## Repository layout
-
-- `viewer/`: application source, launcher, and tests.
-- `data/`: private backups, recovered media, disk image, decrypted clips, event index, and reports. This entire directory is ignored by Git.
-
-A fresh clone needs its own local data archive before the viewer can start. The index is expected at `data/Tesla Event Index 2026-11-23/event-index.json`.
+The app normally uses port 3000 and API port 8008. Verify existing services before starting another instance. See the [deployment guide](rig-pipeline/deploy/README.md) for the hosted backend.
 
 ## Checks
 
 ```sh
-cd viewer
-python3 -m unittest discover -s tests
-npm test
+PYTHONPATH=rig-pipeline data/tools/rig-pipeline-web-venv/bin/python -m unittest discover -s rig-pipeline/tests
+PYTHONPATH=rig-pipeline data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests/numerical
+PYTHONPATH=rig-pipeline data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests/geometry
+npm test --prefix rig-pipeline
+npm test --prefix rig-app
 ```
 
-Do not force-add files from `data/`. Media extensions are also ignored as a second safeguard.
+The legacy root research and viewer folders have been archived outside the checkout. Their required runtime code now lives inside the pipeline package. Keep `data/` and never force-add private media or credentials.
 
 ## Reconstruction target
 
@@ -46,18 +52,5 @@ stay aligned as the viewpoint changes. Report failures, processing time and comp
 per event. Score parked events separately. Test a different physical camera setup before
 claiming that the system works across vehicles.
 
-The local archive importer and published 3D viewer currently use pilot-specific paths.
-The replay below demonstrates the interaction. End-to-end processing of six new files
-is still a development target.
-
-## Moving 3D replay research
-
-Open [Street replay](http://127.0.0.1:8765/world) for the 12-second November 23 Model 3 pilot.
-Choose a vehicle to center the orbit camera on it. Scrub or step the timeline to compare its
-motion with the exact frame used by the detector. Green V labels identify tracks placed in 3D.
-A 2D label identifies a detection that currently has no 3D track. The six-camera calibration is provisional.
-
-The [point-cloud prototype](http://127.0.0.1:8765/world/points) and
-[camera-local depth preview](http://127.0.0.1:8765/depth) are available for comparison.
-Run `npm ci` in `viewer/` after a fresh clone. See
-[reconstruction experiments](reconstruction/README.md) for methods, measurements and reproduction.
+The FastAPI pipeline processes six uploaded files. Repeatable high-quality geometry
+on unfamiliar drives and other physical camera setups remains a development target.

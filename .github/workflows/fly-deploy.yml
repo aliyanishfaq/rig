@@ -23,14 +23,30 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: rig-app/package-lock.json
-      - run: pip install './rig-pipeline[api,dev]'
+      - name: Install API and CPU test dependencies
+        # Constraints pin the selected CPU libraries; tests do not download model weights.
+        run: python -m pip install -c rig-pipeline/requirements-linux.txt './rig-pipeline[api,worker,dev]' opencv-python-headless trimesh
+      - name: Install the CPU framework required by numerical tests
+        # Match the production Docker pins using official CPU wheels.
+        run: python -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Build and install the distributable wheel
+        run: |
+          python -m build --wheel --outdir "$RUNNER_TEMP/rig-pipeline-wheel" rig-pipeline
+          python -m pip install --force-reinstall --no-deps "$RUNNER_TEMP"/rig-pipeline-wheel/*.whl
+          echo "RIG_PIPELINE_WHEEL_DIR=$RUNNER_TEMP/rig-pipeline-wheel" >> "$GITHUB_ENV"
       - run: ruff check rig-pipeline/rig_pipeline
-      - run: python -m unittest discover -s rig-pipeline/tests
+      - name: Test API and installed wheel resources
+        run: python -m unittest discover -s rig-pipeline/tests
+      - name: Test numerical processing
+        run: python -m unittest discover -s rig-pipeline/tests/numerical
+      - name: Test geometry
+        run: python -m unittest discover -s rig-pipeline/tests/geometry
       - run: npm ci --prefix rig-app
       - run: npm test --prefix rig-app
       - run: npm run build --prefix rig-app
-      - run: npm ci --prefix viewer
-      - run: npm test --prefix viewer
+      - run: npm ci --prefix rig-pipeline
+      - name: Test replay behavior
+        run: npm test --prefix rig-pipeline
   deploy:
     if: github.event_name != 'pull_request'
     needs: test

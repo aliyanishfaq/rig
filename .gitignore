@@ -1,5 +1,7 @@
 # Private recordings, disk images, metadata, and recovery artifacts
 /data/
+# Generated videos, portable replays, and local run reports
+/outputs/
 # Defense in depth for media accidentally placed outside data
 *.mp4
 *.mov
@@ -14,6 +16,8 @@ viewer-preview.jpg
 __pycache__/
 *.py[cod]
 node_modules/
+.cursor/
+.ruff_cache/
 
 .venv/
 

@@ -1,6 +1,0 @@
-# Separate environment: do not install pycolmap here (OpenMP runtime conflict).
-torch==2.8.0
-torchvision==0.23.0
-numpy==2.0.2
-Pillow==11.3.0
-lightglue @ git+https://github.com/cvg/LightGlue.git@5a650c444718caffc2669dc0094cde908f42dd73

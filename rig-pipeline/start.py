@@ -135,7 +135,7 @@ def main():
     env = dict(
         os.environ,
         PYTHONUNBUFFERED="1",
-        PYTHONPATH=os.pathsep.join([str(package), str(root / "reconstruction")]),
+        PYTHONPATH=str(package),
         RIG_PROJECT_ROOT=str(root),
         RIG_PIPELINE_DATA=str(settings.data_dir),
     )

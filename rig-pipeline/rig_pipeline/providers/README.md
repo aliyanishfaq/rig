@@ -30,4 +30,5 @@ Only verified local publication artifacts are exposed through the API. Admission
 uses `~/.cache/rig/atlas-admission` by default or `RIG_ATLAS_ADMISSION_DIR`. This
 single-host gate does not coordinate unrelated hosts.
 
-Historical experiments are described only in the [research README](../../research/README.md).
+See [measured quality and latency](../../QUALITY.md) for Standard and Ultra's
+observed performance and limitations.

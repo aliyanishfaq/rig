@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/replay/*.test.js"
+  },
+  "dependencies": {
+    "three": "0.181.2"
+  }
+}

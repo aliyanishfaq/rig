@@ -2,7 +2,7 @@
 
 A durable Python backend for converting six synchronized exterior Tesla camera
 feeds into a persistent 3D street with moving traffic. The two supported recipes
-are [Standard](recipes/r9/README.md) and [Ultra](recipes/r9-refined/README.md).
+are [Standard](recipes/standard/README.md) and [Ultra](recipes/ultra/README.md).
 Ultra is the upload default. `hybrid` produces a draft preview followed by hosted
 refinement; `fast` produces only the draft. Neither is a third recipe.
 
@@ -27,12 +27,11 @@ The installed `rig-pipeline --host 127.0.0.1 --port 8008` command runs the API;
 `rig-pipeline-worker` runs the worker, and `rig-pipeline-worker --preflight` checks
 dependencies without generating a world.
 
-This package still requires the Rig checkout's `reconstruction/` and `viewer/`
-modules, the calibrated physical rig, licensed vehicle meshes, local model weights,
-World Labs CLI, ffmpeg, Chromium and numerical environment. Installing the wheel
-alone does not supply those private assets. Set `RIG_PROJECT_ROOT` to the checkout
-when using a non-editable installation. COLMAP and PyTorch remain in separate
-subprocesses on macOS. See [processing dependencies](rig_pipeline/processing/README.md).
+Runtime geometry and replay assets are contained in `rig_pipeline/reconstruction/`
+and `rig_pipeline/replay/`. Install renderer dependencies with `npm ci --prefix
+rig-pipeline`. The root `reconstruction/` and `viewer/` research directories are not
+runtime dependencies. Private calibration, model weights and licensed assets under
+`data/` are still required; see the deployment bootstrap instructions.
 
 ## Bring your own World Labs key
 
@@ -77,10 +76,10 @@ persistent assets, required secrets and deployment on every push to `main`.
 | `providers/composite` | Ultra distance neighborhood and composition |
 | `recipes` | Only the two accepted immutable recipe identities |
 
-Experimental provider implementations, obsolete recipe manifests, and Streamlit
-have been removed. [Research findings](research/README.md) remain documentation
-only. Completed historical worlds remain readable. Retired queued jobs fail with a
-clear explanation; they cannot resume or silently migrate to a different recipe.
+[Measured quality and latency](QUALITY.md) documents the current recipes and
+their limitations. Completed historical worlds remain readable. Unsupported
+queued jobs fail with a clear explanation; they cannot resume or silently migrate
+to a different recipe.
 Existing Standard/Ultra checkpoints still enforce their accepted implementation
 hashes. Do not bypass a mismatch or regenerate a paid operation to hide it.
 
@@ -120,11 +119,10 @@ app's README for authentication and publication configuration.
 
 ```sh
 PYTHONPATH=rig-pipeline data/tools/rig-pipeline-web-venv/bin/python -m unittest discover -s rig-pipeline/tests
-PYTHONPATH=rig-pipeline:reconstruction data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests/numerical
-PYTHONPATH=rig-pipeline:reconstruction data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests -p test_processing.py
-PYTHONPATH=reconstruction data/tools/reconstruction-venv/bin/python -m unittest discover -s reconstruction/tests
-PYTHONPATH=viewer python3 -m unittest discover -s viewer/tests
-npm test --prefix viewer
+PYTHONPATH=rig-pipeline data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests/numerical
+PYTHONPATH=rig-pipeline data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests -p test_processing.py
+PYTHONPATH=rig-pipeline data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests/geometry
+npm test --prefix rig-pipeline
 npm test --prefix rig-app
 npm run typecheck --prefix rig-app
 ```
