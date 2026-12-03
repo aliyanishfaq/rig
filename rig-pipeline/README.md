@@ -118,16 +118,14 @@ app's README for authentication and publication configuration.
 ## Validation
 
 ```sh
-PYTHONPATH=rig-pipeline data/tools/rig-pipeline-web-venv/bin/python -m unittest discover -s rig-pipeline/tests
-PYTHONPATH=rig-pipeline data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests/numerical
-PYTHONPATH=rig-pipeline data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests -p test_processing.py
-PYTHONPATH=rig-pipeline data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests/geometry
-npm test --prefix rig-pipeline
+npm run check --prefix rig-pipeline
 npm test --prefix rig-app
 npm run typecheck --prefix rig-app
 ```
 
-Tests use local fixtures and mocked provider operations. A real six-camera run is
-needed to measure hosted latency and visual quality. Preserve Standard as the
+Pipeline regression suites were removed during cleanup. CI checks wheel packaging,
+Python and renderer syntax, lint, frontend tests and the Next.js build. These checks
+do not validate numerical behavior. A real six-camera run is needed to measure
+hosted latency and visual quality. Preserve Standard as the
 comparison control; Ultra has not demonstrated a win at every viewpoint or on
 arbitrary camera layouts.

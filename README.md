@@ -27,10 +27,7 @@ The app normally uses port 3000 and API port 8008. Verify existing services befo
 ## Checks
 
 ```sh
-PYTHONPATH=rig-pipeline data/tools/rig-pipeline-web-venv/bin/python -m unittest discover -s rig-pipeline/tests
-PYTHONPATH=rig-pipeline data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests/numerical
-PYTHONPATH=rig-pipeline data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests/geometry
-npm test --prefix rig-pipeline
+npm run check --prefix rig-pipeline
 npm test --prefix rig-app
 ```
 

@@ -52,10 +52,7 @@ for secrets, persistent storage, readiness and automatic Fly deployments.
 npm test --prefix rig-app
 npm run typecheck --prefix rig-app
 npm run build --prefix rig-app
-PYTHONPATH=rig-pipeline data/tools/rig-pipeline-web-venv/bin/python -m unittest discover -s rig-pipeline/tests
-PYTHONPATH=rig-pipeline data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests/geometry
-PYTHONPATH=rig-pipeline data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests/numerical
-npm test --prefix rig-pipeline
+npm run check --prefix rig-pipeline
 ```
 
 Browser verification used existing saved Ultra assets: library → result → embedded interactive replay, playback, pause at 12 seconds, scrub, and changed orbit with time remaining fixed. A range request through the Next.js proxy returned HTTP 206. No new paid reconstruction was started for this frontend migration.

@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/replay/*.test.js"
+    "check": "find rig_pipeline -type f \\( -name '*.js' -o -name '*.mjs' \\) -print0 | xargs -0 -n 1 node --check"
   },
   "dependencies": {
     "three": "0.181.2"

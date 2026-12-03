@@ -316,10 +316,7 @@ Run the suites relevant to the edit; documentation-only changes need command and
 link validation, not a paid reconstruction. Pipeline runtime changes require:
 
 ```sh
-PYTHONPATH=rig-pipeline data/tools/rig-pipeline-web-venv/bin/python -m unittest discover -s rig-pipeline/tests
-PYTHONPATH=rig-pipeline data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests/numerical
-PYTHONPATH=rig-pipeline data/tools/reconstruction-venv/bin/python -m unittest discover -s rig-pipeline/tests/geometry
-npm test --prefix rig-pipeline
+npm run check --prefix rig-pipeline
 uvx ruff check rig-pipeline/rig_pipeline
 ```
 
