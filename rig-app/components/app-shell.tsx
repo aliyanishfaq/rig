@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import useSWR from "swr";
-import { Plus, FolderClosed, LogOut, Globe } from "lucide-react";
+import { Plus, FolderClosed, LogOut, Globe, Github } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/app/login/actions";
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -14,7 +14,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   });
   return (
     <div className="mx-auto flex min-h-screen max-w-[1480px] flex-col md:flex-row">
-      <aside className="flex shrink-0 items-center gap-6 px-6 py-6 md:sticky md:top-0 md:h-screen md:w-52 md:flex-col md:items-stretch md:px-6 md:py-12">
+      <a
+        href="https://github.com/aliyanishfaq/rig"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Rig on GitHub"
+        className="fixed top-5 right-5 z-20 flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:top-8 md:right-8"
+      >
+        <Github className="size-5" />
+      </a>
+      <aside className="flex shrink-0 items-center gap-6 py-6 pr-16 pl-6 md:sticky md:top-0 md:h-screen md:w-52 md:flex-col md:items-stretch md:px-6 md:py-12">
         <Link
           href="/"
           className="text-2xl font-semibold tracking-[-.06em]"
