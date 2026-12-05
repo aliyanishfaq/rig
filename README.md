@@ -4,15 +4,15 @@ Rig is inspired by the reality views in Tesla's V15 self-driving software. It ta
 
 You can revisit the drive as a 3D scene and look around from viewpoints the original cameras never held.
 
-[Try Rig](https://rigworlds.com) · [Explore published worlds](https://rigworlds.com/explore) · [Run with a coding assistant](AGENTS.md)
+[Try Rig](https://rigworlds.com) · [Explore published worlds](https://rigworlds.com/explore) · [Run with a coding agent](AGENTS.md)
 
 ## Demo videos
 
 Click a preview to play the video, or open the interactive world to explore it yourself.
 
-| Daytime stop and restart | Daylight hillside | Night turn |
-| --- | --- | --- |
-| [![Play daytime stop and restart](https://vq36ykogbxnqgz67.public.blob.vercel-storage.com/launch-v1/daytime-stop-and-restart/poster.jpg)](https://vq36ykogbxnqgz67.public.blob.vercel-storage.com/launch-v1/daytime-stop-and-restart/video.mp4) | [![Play daylight hillside](https://vq36ykogbxnqgz67.public.blob.vercel-storage.com/launch-v1/daylight-hillside/poster.jpg)](https://vq36ykogbxnqgz67.public.blob.vercel-storage.com/launch-v1/daylight-hillside/video.mp4) | [![Play night turn](https://vq36ykogbxnqgz67.public.blob.vercel-storage.com/launch-v1/night-turn/poster.jpg)](https://vq36ykogbxnqgz67.public.blob.vercel-storage.com/launch-v1/night-turn/video.mp4) |
+| Daytime stop and restart                                                                                                                                                                      | Daylight hillside                                                                                                                                                               | Night turn                                                                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Play daytime stop and restart](https://vq36ykogbxnqgz67.public.blob.vercel-storage.com/launch-v1/daytime-stop-and-restart/poster.jpg)                                                       | ![Play daylight hillside](https://vq36ykogbxnqgz67.public.blob.vercel-storage.com/launch-v1/daylight-hillside/poster.jpg)                                                       | ![Play night turn](https://vq36ykogbxnqgz67.public.blob.vercel-storage.com/launch-v1/night-turn/poster.jpg)                                                       |
 | [Watch video](https://vq36ykogbxnqgz67.public.blob.vercel-storage.com/launch-v1/daytime-stop-and-restart/video.mp4) · [Explore world](https://rigworlds.com/explore/daytime-stop-and-restart) | [Watch video](https://vq36ykogbxnqgz67.public.blob.vercel-storage.com/launch-v1/daylight-hillside/video.mp4) · [Explore world](https://rigworlds.com/explore/daylight-hillside) | [Watch video](https://vq36ykogbxnqgz67.public.blob.vercel-storage.com/launch-v1/night-turn/video.mp4) · [Explore world](https://rigworlds.com/explore/night-turn) |
 
 ## What you can do
@@ -20,9 +20,9 @@ Click a preview to play the video, or open the interactive world to explore it y
 - **Create a world from a drive.** Upload six synchronized camera clips and follow the processing stages as Rig builds the scene.
 - **Explore the result.** Play, pause, scrub through time, and change viewpoints. The street remains a persistent 3D scene while the vehicles move through it.
 - **Keep or share your worlds.** Sign in by email to manage your worlds, then choose which completed results to publish to Explore.
-- **Run the pipeline yourself.** Use the local API and worker directly, with no web app or sign-in required. [AGENTS.md](AGENTS.md) gives Codex and other coding assistants the commands and checks to follow.
+- **Run the pipeline yourself.** Use the local API and worker directly, with no web app or sign-in required. [AGENTS.md](AGENTS.md) gives a coding agent the commands and checks to follow.
 
-## From six videos to one world
+## Recipe
 
 Rig combines observations from the original footage with generative completion. Six outward-facing cameras record much of the surrounding scene, but they cannot capture every surface from every angle. The pipeline fills those gaps and turns the observations into a scene that can be rendered from new viewpoints.
 
@@ -76,15 +76,6 @@ Rig separately tracks vehicles in the original footage, fits reusable vehicle me
 
 The output is a persistent street with moving actors. Pausing freezes the scene in time and leaves the camera free to move.
 
-## Standard and Ultra
-
-| Recipe | What it builds | When to choose it |
-| --- | --- | --- |
-| [Standard](rig-pipeline/recipes/standard/README.md) | A neighborhood centered around the temporal midpoint of the clip, with source exposure correction and a route-to-local transition where needed. | The baseline for generation and comparisons. |
-| [Ultra](rig-pipeline/recipes/ultra/README.md) | The complete Standard world, plus a neighborhood centered halfway along the distance traveled and blended in later along the route. A stationary clip reuses the Standard world. | The default, for additional coverage along the drive. |
-
-Both recipes use hosted refinement in `hybrid` mode. `fast` produces drafts only; it is an execution option, not a separate recipe. Ultra adds coverage but does not guarantee a better result at every viewpoint. The recipe guides explain the construction, parameters, measured timings, and known limitations.
-
 ## Input and requirements
 
 The current pipeline supports **six synchronized original exterior MP4s from a calibrated 2026 Tesla Model 3**:
@@ -99,9 +90,9 @@ Other camera layouts, other physical rigs, and single-camera input need addition
 
 ## Run Rig
 
-### With Codex or another coding assistant
+### *With a coding agent*
 
-Open this repository in your coding assistant and follow [AGENTS.md](AGENTS.md). It covers environment setup, preflight checks, submitting Standard or Ultra jobs, monitoring progress, resuming failed runs, and exporting the final video and replay.
+Open this repository in your coding agent and follow [AGENTS.md](AGENTS.md). It covers environment setup, preflight checks, submitting Standard or Ultra jobs, monitoring progress, resuming failed runs, and exporting the final video and replay.
 
 For example:
 
@@ -121,18 +112,8 @@ The frontend normally runs on port 3000 and the API on port 8008. See the [deplo
 
 ## Project structure
 
-| Path | Purpose |
-| --- | --- |
-| [`rig-app/`](rig-app/README.md) | Next.js frontend, email sign-in, uploads, interactive viewer, and public Explore. |
+| Path                                      | Purpose                                                                                                   |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| [`rig-app/`](rig-app/README.md)           | Next.js frontend, email sign-in, uploads, interactive viewer, and public Explore.                         |
 | [`rig-pipeline/`](rig-pipeline/README.md) | FastAPI API, durable worker, camera preparation, scene generation, traffic fitting, and replay rendering. |
-| [`AGENTS.md`](AGENTS.md) | Instructions for running and working on Rig with a coding assistant. |
-| `data/` | Ignored private inputs, calibration, weights, checkpoints, and job state. |
-| `outputs/` | Ignored exported videos, portable replays, and local run reports. |
-
-## Current limitations
-
-Rig is a generative reconstruction, not an exact scan. Unseen surfaces are inferred; road markings, buildings, vehicle shapes, and contact with the road can be imperfect. A convincing view from one camera does not guarantee a convincing orbit from another. People and some other objects are not reconstructed as animated actors.
-
-Refined generation can take tens of minutes, depending on provider admission, processing, and refinement. A draft preview can become available before the final world and video are complete.
-
-The goal is a repeatable, coherent result across unfamiliar drives. Wider camera support and consistent quality across routes, lighting, turns, and occlusion remain active work.
+| [`AGENTS.md`](AGENTS.md)                  | Instructions for running and working on Rig with a coding agent.                                          |

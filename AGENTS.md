@@ -324,3 +324,12 @@ For frontend changes use `rig-app/README.md`. A new scene also requires visual
 play/pause/scrub/orbit verification with actual assets. Unit tests and healthy
 servers do not replace a completed six-clip staging run before a runtime migration
 is deployed. Finish active jobs before upgrading their processing implementation.
+
+## Learned User Preferences
+
+- Do not attribute commits to Cursor. Omit `Co-authored-by: Cursor` trailers so repository history shows only the user.
+- In public copy, say "coding agent" rather than naming a specific assistant such as Codex.
+
+## Learned Workspace Facts
+
+- The public description of Rig leads with inspiration from the reality views in Tesla's V15 self-driving software.
