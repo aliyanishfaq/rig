@@ -1,8 +1,8 @@
 # Rig
 
-Rig takes the six camera feeds from a Tesla drive and reconstructs a scene you can play, pause, and explore. Follow the car along its recorded route, stop at an instant, or orbit around the scene to see it from a different viewpoint. The result is an interactive 3D replay and a rendered video.
+Rig is inspired by the reality views in Tesla's V15 self-driving software. It takes the six camera feeds from a drive and reconstructs a scene you can play, pause, and explore. Follow the car along its recorded route, stop at an instant, or orbit the scene from another viewpoint. The result is an interactive 3D replay and a rendered video.
 
-The idea is to revisit a drive with the freedom of a 3D driving visualization, instead of being limited to the original camera angles.
+You can revisit the drive as a 3D scene and look around from viewpoints the original cameras never held.
 
 [Try Rig](https://rigworlds.com) · [Explore published worlds](https://rigworlds.com/explore) · [Run with a coding assistant](AGENTS.md)
 
@@ -40,19 +40,19 @@ Rig reads camera timing and available Tesla telemetry, corrects lens distortion,
 
 ### 3. Reconstruct the empty street
 
-The pipeline selects representative frames near the beginning, middle, and end of the interval. It masks moving traffic, people, the recording car, and invalid image regions. World Labs Chisel completes the masked areas to create views of the surrounding street without those objects, with estimated depth for reconstruction.
+The pipeline selects representative frames near the beginning, middle, and end of the interval. It masks moving traffic, people, the recording car, and invalid image regions. World Labs Chisel fills those masked areas, producing views of the empty street and an estimated depth map for reconstruction.
 
 ![Original street frame, object masks, Chisel-completed empty street, and estimated depth.](docs/images/empty-street.png)
 
 ### 4. Generate additional viewpoints
 
-From the cleaned photographs and calibrated poses, Chisel generates a bank of 18 views at specified positions and viewing directions. These additional views supply appearance and depth for parts of the world that the original cameras did not directly observe.
+From the cleaned photographs and calibrated poses, Chisel generates 18 views at chosen positions and viewing directions. These views supply appearance and depth for parts of the world the original cameras did not see.
 
 ![Six cleaned camera views expanded into eighteen generated views at rear, forward, and elevated positions.](docs/images/generated-viewpoints.png)
 
 ### 5. Build and refine the 3D scene
 
-World Labs' `posedImages2Splats` operation lifts the generated views into a Gaussian-splat scene. In refined mode, Rig produces a draft first and continues with hosted refinement to improve the reconstructed street.
+World Labs lifts those views into a Gaussian-splat scene with `posedImages2Splats`. In refined mode, Rig produces a draft first, then continues with hosted refinement to improve the reconstructed street.
 
 ![Draft and refined 3D street views, with a diagram illustrating refinement of the scene.](docs/images/scene-refinement.png)
 
@@ -64,7 +64,7 @@ The generated street can be darker or have a different color cast from the foota
 
 ### 7. Combine street sections
 
-When needed, Rig blends street fields with fixed spatial transitions to cover more of the route. The composition stays in place as you move the camera; it does not change with playback time. Short routes can use the local field alone.
+On longer routes, Rig blends street sections with fixed spatial transitions so more of the drive stays in the world. The blend stays in place as you move the camera, and it does not change with playback time. A short route can use the local field alone.
 
 ![Route draft and detailed street field combined into one persistent world using a spatial blend.](docs/images/street-blending.png)
 
@@ -74,14 +74,14 @@ Rig separately tracks vehicles in the original footage, fits reusable vehicle me
 
 ![A vehicle tracked in two source frames, its fitted 3D mesh and trajectory, and matching moments in the moving world.](docs/images/moving-vehicles.png)
 
-The output is a persistent street with moving actors—not just a sequence of generated video frames. Pausing freezes the scene in time while leaving the camera free to move.
+The output is a persistent street with moving actors. Pausing freezes the scene in time and leaves the camera free to move.
 
 ## Standard and Ultra
 
 | Recipe | What it builds | When to choose it |
 | --- | --- | --- |
 | [Standard](rig-pipeline/recipes/standard/README.md) | A neighborhood centered around the temporal midpoint of the clip, with source exposure correction and a route-to-local transition where needed. | The baseline for generation and comparisons. |
-| [Ultra](rig-pipeline/recipes/ultra/README.md) | The complete Standard world plus a neighborhood centered halfway along the distance travelled, blended in later along the route. Identical stationary views reuse Standard. | The default, for additional coverage along the drive. |
+| [Ultra](rig-pipeline/recipes/ultra/README.md) | The complete Standard world, plus a neighborhood centered halfway along the distance traveled and blended in later along the route. A stationary clip reuses the Standard world. | The default, for additional coverage along the drive. |
 
 Both recipes use hosted refinement in `hybrid` mode. `fast` produces drafts only; it is an execution option, not a separate recipe. Ultra adds coverage but does not guarantee a better result at every viewpoint. The recipe guides explain the construction, parameters, measured timings, and known limitations.
 
@@ -111,13 +111,13 @@ Provide the six file paths and the interval you want reconstructed. Configure yo
 
 ### With the web app
 
-Follow the [pipeline setup guide](rig-pipeline/README.md) and [frontend setup guide](rig-app/README.md). On the existing Mac setup, start the supervised local stack from the repository root:
+Follow the [pipeline setup guide](rig-pipeline/README.md) and [frontend setup guide](rig-app/README.md). When the local environments and assets are already installed, start the supervised stack from the repository root:
 
 ```sh
 data/tools/rig-pipeline-web-venv/bin/python rig-pipeline/start.py
 ```
 
-The frontend normally runs on port 3000 and the API on port 8008. The launcher command assumes the documented environments and assets are already installed. See the [deployment guide](rig-pipeline/deploy/README.md) for the hosted backend.
+The frontend normally runs on port 3000 and the API on port 8008. See the [deployment guide](rig-pipeline/deploy/README.md) for the hosted backend.
 
 ## Project structure
 
